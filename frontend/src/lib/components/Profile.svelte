@@ -136,6 +136,7 @@
           {#if stateCtx.profile.whatsapp}
             <a
               class="group"
+              title="WhatsApp"
               href={stateCtx.profile.whatsapp}
               target="_blank"
               rel="noopener noreferrer"
@@ -154,6 +155,7 @@
           {#if stateCtx.profile.telegram}
             <a
               class="group"
+              title="Telegram"
               href={stateCtx.profile.telegram}
               target="_blank"
               rel="noopener noreferrer"
@@ -172,6 +174,7 @@
           {#if stateCtx.profile.linkedin}
             <a
               class="group"
+              title="LinkedIn"
               href={stateCtx.profile.linkedin}
               target="_blank"
               rel="noopener noreferrer"
@@ -190,6 +193,7 @@
           {#if stateCtx.profile.github}
             <a
               class="group"
+              title="GitHub"
               href={stateCtx.profile.github}
               target="_blank"
               rel="noopener noreferrer"
@@ -206,7 +210,12 @@
           {/if}
 
           {#if stateCtx.profile.email}
-            <a class="group" href="mailto:{stateCtx.profile.email}" aria-label="Mail to: {stateCtx.profile.email}">
+            <a
+              class="group"
+              title="Email"
+              href="mailto:{stateCtx.profile.email}"
+              aria-label="Mail to: {stateCtx.profile.email}"
+            >
               <div class="rounded-full bg-gray-800 p-1 sm:p-2 transition-all duration-300">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"
                   ><path
@@ -220,6 +229,7 @@
           {#if stateCtx.profile.cv}
             <a
               class="group"
+              title="Resume / CV"
               href={stateCtx.profile.cv}
               target="_blank"
               rel="noopener noreferrer"
