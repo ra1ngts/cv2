@@ -29,7 +29,7 @@
             <h3
               class="sm:text-lg font-bold transition-colors duration-300 text-cyan-200 lg:text-gray-500 lg:group-hover:text-cyan-200"
             >
-              {entry.position}, {entry.company}
+              {entry.position} | {entry.company}
             </h3>
 
             <a

@@ -10,7 +10,7 @@ class ProfileTranslationOptions(TranslationOptions):
 
 @register(Experience)
 class ExperienceTranslationOptions(TranslationOptions):
-    fields = ('position', 'achievements')
+    fields = ('company', 'position', 'achievements')
 
 
 @register(Project)
