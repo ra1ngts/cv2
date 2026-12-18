@@ -10,17 +10,18 @@
   import { Fancybox } from '@fancyapps/ui/dist/fancybox/';
   import '@fancyapps/ui/dist/fancybox/fancybox.css';
 
-  import { Carousel } from '@fancyapps/ui/dist/carousel/';
-  import '@fancyapps/ui/dist/carousel/carousel.css';
-
-  let swiperSkills;
+  const skillGroups = $derived([
+    { title: stateCtx.translation?.profile?.frontend, items: stateCtx.frontendSkills },
+    { title: stateCtx.translation?.profile?.backend, items: stateCtx.backendSkills },
+    { title: stateCtx.translation?.profile?.tools, items: stateCtx.tools },
+  ]);
 
   $effect(() => {
-    if (!stateCtx.certificates?.length || swiperSkills) {
+    if (!stateCtx.certificates?.length) {
       return;
     }
 
-    swiperSkills = new Swiper('.swiper-skills', {
+    const swiper = new Swiper('.swiper-skills', {
       modules: [Navigation, Pagination, Mousewheel],
       slidesPerView: 3,
       spaceBetween: 30,
@@ -97,7 +98,7 @@
     });
 
     return () => {
-      swiperSkills?.destroy(true, true);
+      swiper.destroy(true, true);
 
       Fancybox.unbind("[data-fancybox^='skills-gallery-']");
       Fancybox.close();
@@ -254,67 +255,36 @@
     <hr class="border-gray-500/50 py-2 opacity-50" />
 
     <div class="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-4">
-      <div class="flex flex-col">
-        <h3 class="pb-2 sm:pb-4">{stateCtx.translation.profile?.frontend}</h3>
+      {#each skillGroups as group}
+        <div class="flex flex-col">
+          <h3 class="pb-2 sm:pb-4">{group.title}</h3>
 
-        <div class="group flex flex-wrap gap-2">
-          {#each stateCtx.frontendSkills as skill}
-            <div
-              class="group rounded-full bg-gray-300 p-1 transition-colors duration-300 sm:p-2 lg:bg-gray-800 lg:group-hover:bg-gray-300"
-            >
-              <img
-                src={skill.image}
-                alt={skill.name}
-                class="h-5 w-5 object-contain transition-all duration-300 sm:h-6 sm:w-6 lg:grayscale lg:group-hover:grayscale-0"
-                loading="lazy"
-              />
-            </div>
-          {/each}
+          <div class="group flex flex-wrap gap-2">
+            {#each group.items as skill}
+              <div
+                title={skill.name}
+                class="rounded-full bg-gray-300 p-1 transition-colors duration-300 sm:p-2 lg:bg-gray-800 lg:group-hover:bg-gray-300"
+              >
+                {#if skill.image}
+                  <img
+                    src={skill.image}
+                    alt={skill.name}
+                    class="h-5 w-5 object-contain transition-all duration-300 sm:h-6 sm:w-6 lg:grayscale lg:group-hover:grayscale-0"
+                    loading="lazy"
+                  />
+                {/if}
+              </div>
+            {/each}
+          </div>
         </div>
-      </div>
-
-      <div class="flex flex-col">
-        <h3 class="pb-2 sm:pb-4">{stateCtx.translation.profile?.backend}</h3>
-
-        <div class="group flex flex-wrap gap-2">
-          {#each stateCtx.backendSkills as skill}
-            <div
-              class="group rounded-full bg-gray-300 p-1 transition-colors duration-300 sm:p-2 lg:bg-gray-800 lg:group-hover:bg-gray-300"
-            >
-              <img
-                src={skill.image}
-                alt={skill.name}
-                class="h-5 w-5 object-contain transition-all duration-300 sm:h-6 sm:w-6 lg:grayscale lg:group-hover:grayscale-0"
-                loading="lazy"
-              />
-            </div>
-          {/each}
-        </div>
-      </div>
-
-      <div class="flex flex-col">
-        <h3 class="pb-2 sm:pb-4">{stateCtx.translation.profile?.tools}</h3>
-
-        <div class="group flex flex-wrap gap-2">
-          {#each stateCtx.tools as skill}
-            <div
-              class="group rounded-full bg-gray-300 p-1 transition-colors duration-300 sm:p-2 lg:bg-gray-800 lg:group-hover:bg-gray-300"
-            >
-              <img
-                src={skill.image}
-                alt={skill.name}
-                class="h-5 w-5 object-contain transition-all duration-300 sm:h-6 sm:w-6 lg:grayscale lg:group-hover:grayscale-0"
-                loading="lazy"
-              />
-            </div>
-          {/each}
-        </div>
-      </div>
+      {/each}
     </div>
   </div>
 
   <div>
-    {@html stateCtx.profile.description}
+    {#if stateCtx.profile?.description}
+      {@html stateCtx.profile.description}
+    {/if}
   </div>
 </div>
 
@@ -349,7 +319,7 @@
               >
                 {#if skill.skill_url}
                   <div
-                    class="sm:text-md font-bold text-cyan-200 transition-colors duration-300 lg:text-gray-500 lg:group-hover:text-cyan-200"
+                    class="font-bold text-cyan-200 transition-colors duration-300 lg:text-gray-500 lg:group-hover:text-cyan-200"
                   >
                     {skill.name}
                   </div>
@@ -373,7 +343,7 @@
                   </a>
                 {:else}
                   <div
-                    class="text-md justify-center text-cyan-200 transition-colors duration-300 lg:text-gray-500 lg:group-hover:text-cyan-200"
+                    class="justify-center text-cyan-200 transition-colors duration-300 lg:text-gray-500 lg:group-hover:text-cyan-200"
                   >
                     {skill.name}
                   </div>
@@ -391,5 +361,5 @@
     <div class="swiper-pagination-skills"></div>
   </div>
 {:else}
-  <p>{stateCtx.translation.profile?.info}</p>
+  <p>{stateCtx.translation?.profile?.info}</p>
 {/if}

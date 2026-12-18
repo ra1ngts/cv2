@@ -169,7 +169,7 @@
                 </div>
 
                 <div
-                  class="scrollbar-gutter-stable flex-1 overflow-y-auto pe-1 text-sm
+                  class="scrollbar-gutter-stable flex-1 overflow-y-auto pe-1
                 [scrollbar-color:var(--color-gray-500)_var(--color-gray-800)]
                 [scrollbar-width:thin]"
                 >

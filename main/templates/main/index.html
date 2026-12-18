@@ -1,7 +1,9 @@
 {% load static %}
+{% load i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="color-scheme" content="only light">
@@ -22,13 +24,14 @@
     {% endfor %}
 
     {% for css in manifest_css %}
-        <link rel="stylesheet" crossorigin href="/static/svelte/assets/{{ css }}" media="print" onload="this.media='all'">
+        <link rel="stylesheet" crossorigin href="/static/svelte/assets/{{ css }}" media="print"
+              onload="this.media='all'">
     {% endfor %}
 </head>
 
 <body>
-    <div class="app" id="app"></div>
+<div class="app" id="app"></div>
 
-    <script type="module" crossorigin src="/static/svelte/assets/{{ manifest_js }}"></script>
+<script type="module" crossorigin src="/static/svelte/assets/{{ manifest_js }}"></script>
 </body>
 </html>

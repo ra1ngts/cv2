@@ -11,7 +11,22 @@ export function formateDate(date) {
     return 'Date not found';
   }
 
-  return dateObj.toLocaleDateString('ru-RU', { month: '2-digit', year: 'numeric' }).replace('.', ' / ');
+  const isRu = document.documentElement.lang?.toLowerCase().startsWith('ru');
+
+  if (isRu) {
+    return dateObj.toLocaleDateString('ru-RU', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
+  }
+
+  return dateObj
+    .toLocaleDateString('en-US', {
+      month: '2-digit',
+      year: 'numeric',
+    })
+    .replace('/', ' / ');
 }
 
 // getDuration
@@ -19,7 +34,7 @@ export function getDuration(startDate, endDate, isCurrent) {
   const start = formateDate(startDate);
 
   if (isCurrent || !endDate) {
-    return `${start} — ${stateCtx.translation.utils?.present}`;
+    return `${start} — ${stateCtx.translation?.utils?.present ?? ''}`;
   }
 
   const end = formateDate(endDate);
