@@ -10,17 +10,12 @@
   import { Fancybox } from '@fancyapps/ui/dist/fancybox/';
   import '@fancyapps/ui/dist/fancybox/fancybox.css';
 
-  import { Carousel } from '@fancyapps/ui/dist/carousel/';
-  import '@fancyapps/ui/dist/carousel/carousel.css';
-
-  let swiperProjects;
-
   $effect(() => {
-    if (!stateCtx.projects?.length || swiperProjects) {
+    if (!stateCtx.projects?.length) {
       return;
     }
 
-    swiperProjects = new Swiper('.swiper-projects', {
+    const swiper = new Swiper('.swiper-projects', {
       modules: [Navigation, Pagination],
       spaceBetween: 30,
       watchOverflow: true,
@@ -70,7 +65,7 @@
     });
 
     return () => {
-      swiperProjects?.destroy(true, true);
+      swiper.destroy(true, true);
 
       Fancybox.unbind("[data-fancybox^='projects-gallery-']");
       Fancybox.close();
@@ -127,7 +122,9 @@
                   <h3
                     class="font-bold text-cyan-200 transition-colors duration-300 sm:text-lg lg:text-gray-500 lg:group-hover:text-cyan-200"
                   >
-                    {@html item.title}
+                    {#if item.title}
+                      {@html item.title}
+                    {/if}
                   </h3>
 
                   {#if item.github_url}
@@ -173,7 +170,9 @@
                 [scrollbar-color:var(--color-gray-500)_var(--color-gray-800)]
                 [scrollbar-width:thin]"
                 >
-                  {@html item.description}
+                  {#if item.description}
+                    {@html item.description}
+                  {/if}
                 </div>
 
                 {#if item.technologies.length > 0}
@@ -182,13 +181,15 @@
                       <div
                         class="flex items-center rounded-full bg-gray-300 p-1 transition-colors duration-300 sm:p-2 lg:bg-gray-800 lg:group-hover:bg-gray-300"
                       >
-                        <img
-                          src={skill.image}
-                          alt={skill.name}
-                          title={skill.name}
-                          class="flex h-5 w-5 object-contain transition-all duration-300 sm:h-6 sm:w-6 lg:grayscale lg:group-hover:grayscale-0"
-                          loading="lazy"
-                        />
+                        {#if skill.image}
+                          <img
+                            src={skill.image}
+                            alt={skill.name}
+                            title={skill.name}
+                            class="flex h-5 w-5 object-contain transition-all duration-300 sm:h-6 sm:w-6 lg:grayscale lg:group-hover:grayscale-0"
+                            loading="lazy"
+                          />
+                        {/if}
                       </div>
                     {/each}
                   </div>
@@ -206,5 +207,5 @@
     <div class="swiper-pagination-projects"></div>
   </div>
 {:else}
-  <p>{stateCtx.translation.projects?.info}</p>
+  <p>{stateCtx.translation?.projects?.info}</p>
 {/if}

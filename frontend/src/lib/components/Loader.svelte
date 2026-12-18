@@ -1,24 +1,5 @@
 <div class="flex h-screen w-full flex-col items-center justify-center">
-  <div class="loader"></div>
+  <div
+    class="h-37.5 w-37.5 animate-[spin_2s_linear_infinite] rounded-full border-2 border-gray-800 border-b-cyan-400"
+  ></div>
 </div>
-
-<style>
-  .loader {
-    margin: auto;
-    width: 150px;
-    height: 150px;
-    border: 2px solid var(--color-gray-400);
-    border-bottom: 2px solid var(--color-gray-500);
-    border-radius: 50%;
-    animation: loader 2s linear infinite;
-  }
-
-  @keyframes loader {
-    0% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-</style>
