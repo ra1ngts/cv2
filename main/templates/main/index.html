@@ -1,6 +1,7 @@
 {% load static %}
 {% load i18n %}
 {% get_current_language as LANGUAGE_CODE %}
+{% get_static_prefix as STATIC_PREFIX %}
 
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
@@ -20,18 +21,16 @@
     <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
 
     {% for css in manifest_css %}
-        <link rel="preload" href="/static/svelte/assets/{{ css }}" as="style">
-    {% endfor %}
-
-    {% for css in manifest_css %}
-        <link rel="stylesheet" crossorigin href="/static/svelte/assets/{{ css }}" media="print"
-              onload="this.media='all'">
+        <link rel="stylesheet" crossorigin href="{{ STATIC_PREFIX }}svelte/assets/{{ css }}">
     {% endfor %}
 </head>
 
 <body>
 <div class="app" id="app"></div>
 
-<script type="module" crossorigin src="/static/svelte/assets/{{ manifest_js }}"></script>
+{% if manifest_js %}
+    <script type="module" crossorigin src="{{ STATIC_PREFIX }}svelte/assets/{{ manifest_js }}"></script>
+{% endif %}
+
 </body>
 </html>
