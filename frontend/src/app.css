@@ -65,7 +65,7 @@
 
   body {
     font-family: var(--font-roboto);
-    @apply bg-linear-to-t from-gray-950 to-gray-900 text-gray-500 antialiased;
+    @apply bg-linear-to-t from-gray-950 to-gray-900 text-base text-gray-500 antialiased;
   }
 }
 

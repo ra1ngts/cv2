@@ -36,7 +36,7 @@
         stateCtx.projects = data.projects;
         stateCtx.form = data.form;
         stateCtx.translation = data.translation;
-        console.log('index (GET) successfully sending:', data);
+        // console.log('index (GET) successfully sending:', data);
       } else {
         console.error('index (GET) sending error:', data);
       }
@@ -60,6 +60,10 @@
 
   onMount(() => {
     getCtx();
+  });
+
+  $effect(() => {
+    if (sections.length === 0) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -75,16 +79,12 @@
       },
     );
 
-    $effect(() => {
-      if (sections.length > 0) {
-        sections.forEach((section) => {
-          const el = document.getElementById(section.id);
-          if (el) observer.observe(el);
-        });
-      }
-
-      return () => observer.disconnect();
+    sections.forEach((section) => {
+      const el = document.getElementById(section.id);
+      if (el) observer.observe(el);
     });
+
+    return () => observer.disconnect();
   });
 
   function scrollTo(id) {
@@ -112,13 +112,13 @@
   <div class="relative min-h-screen overflow-hidden bg-slate-950" id="flashlight-container">
     <div class="fixed top-0 z-100 w-full bg-linear-to-b from-gray-950/80 to-gray-800/40 backdrop-blur-md">
       <div class="container p-4">
-        <nav class="no-scrollbar flex items-center justify-between gap-2 overflow-x-auto">
+        <nav class="flex items-center justify-between gap-2">
           {#each sections as section}
             <button
               onclick={() => scrollTo(section.id)}
-              class="text-sm font-semibold transition-colors duration-300 hover:text-cyan-200 sm:text-base md:text-xl {stateCtx.activeSection ===
+              class="text-sm font-semibold transition-all duration-300 hover:text-cyan-200 md:text-xl {stateCtx.activeSection ===
               section.id
-                ? 'text-cyan-400'
+                ? 'text-cyan-400 [text-shadow:0_0_12px_rgba(34,211,238,0.85)]'
                 : 'cursor-pointer text-gray-500'}"
             >
               {section.label}
@@ -141,19 +141,19 @@
       </section>
 
       <section id="experience" class="scroll-mt-20 py-20">
-        <h2 class="pb-4 text-4xl">{stateCtx.translation.app?.sectionTitle.experience}</h2>
+        <h2 class="pb-4 text-4xl">{stateCtx.translation?.app?.sectionTitle?.experience}</h2>
         <hr class="border-gray-500/50 py-2 opacity-50" />
         <Experience />
       </section>
 
       <section id="projects" class="scroll-mt-20 py-20">
-        <h2 class="pb-4 text-4xl">{stateCtx.translation.app?.sectionTitle.projects}</h2>
+        <h2 class="pb-4 text-4xl">{stateCtx.translation?.app?.sectionTitle?.projects}</h2>
         <hr class="border-gray-500/50 py-2 opacity-50" />
         <Projects />
       </section>
 
       <section id="contact" class="scroll-mt-20 py-20">
-        <h2 class="pb-4 text-4xl">{stateCtx.translation.app?.sectionTitle.contact}</h2>
+        <h2 class="pb-4 text-4xl">{stateCtx.translation?.app?.sectionTitle?.contact}</h2>
         <hr class="border-gray-500/50 py-2 opacity-50" />
         <Contact />
       </section>
@@ -162,9 +162,9 @@
 
       <div class="group flex items-center justify-center gap-2 py-4 text-gray-800 transition-colors duration-300">
         <a
-          href="mailto:{stateCtx.profile.email}"
-          class="flex items-center gap-2 text-xs transition-colors duration-300 group-hover:text-cyan-200 sm:text-lg"
-          aria-label="Mail to: {stateCtx.profile.email}"
+          href="mailto:{stateCtx.profile?.email}"
+          class="flex items-center gap-2 transition-colors duration-300 group-hover:text-cyan-200 sm:text-lg"
+          aria-label="Mail to: {stateCtx.profile?.email}"
         >
           <svg
             class="h-7 w-7 fill-gray-800 transition-colors duration-300 group-hover:fill-cyan-200 sm:h-8 sm:w-8"
