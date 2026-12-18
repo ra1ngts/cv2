@@ -15,7 +15,7 @@ from .models import (
 
 
 @admin.register(Profile)
-class ProfileAdmin(TranslationAdmin, TabbedModelAdmin):
+class ProfileAdmin(TabbedModelAdmin, TranslationAdmin):
     list_display = (
         'id',
         'name',
@@ -66,7 +66,8 @@ class ProfileAdmin(TranslationAdmin, TabbedModelAdmin):
 
     class Media:
         js = (
-            'https://ajax.googleapis.com',
+            'https://googleapis.com',
+            'https://googleapis.com',
             'modeltranslation/js/tabbed_translation_fields.js',
         )
         css = {
@@ -167,7 +168,8 @@ class ExperienceAdmin(TabbedModelAdmin, TranslationAdmin):
 
     class Media:
         js = (
-            'https://ajax.googleapis.com',
+            'https://googleapis.com',
+            'https://googleapis.com',
             'modeltranslation/js/tabbed_translation_fields.js',
         )
         css = {
@@ -188,7 +190,6 @@ class ProjectAdmin(TabbedModelAdmin, TranslationAdmin):
         'id',
         'order_by',
         'title',
-        'description',
         'is_published'
     )
     list_display_links = (
@@ -229,7 +230,8 @@ class ProjectAdmin(TabbedModelAdmin, TranslationAdmin):
 
     class Media:
         js = (
-            'https://ajax.googleapis.com',
+            'https://googleapis.com',
+            'https://googleapis.com',
             'modeltranslation/js/tabbed_translation_fields.js',
         )
         css = {

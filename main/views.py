@@ -1,5 +1,6 @@
 import os
 
+from django.conf import settings
 from django.core.cache import cache
 from django.db.models import Prefetch
 from django.http import JsonResponse
@@ -9,7 +10,6 @@ from django.utils.translation import gettext_lazy as _, get_language
 import requests
 from easy_thumbnails.files import get_thumbnailer
 
-from cv2 import settings
 from .email import send_letter
 from .forms import ContactForm
 from .models import (
@@ -71,7 +71,8 @@ def ResultEncoder(obj):
                 'name': obj.category.name
             },
             'name': obj.name,
-            'image': get_thumb(obj.image, size=(1100, 0) if obj.category.name == 'Certificate' else (150, 150), crop=True if obj.category.name != 'Certificate' else False) if obj.image else None,
+            'image': get_thumb(obj.image, size=(1100, 0) if obj.category.name == 'Certificate' else (150, 150),
+                               crop=True if obj.category.name != 'Certificate' else False) if obj.image else None,
             'skill_url': obj.skill_url
         }
 
@@ -109,8 +110,6 @@ def ResultEncoder(obj):
 
 
 def index(request):
-    profile = Profile.get_profile_data()
-
     lang = get_language()
 
     if request.headers.get('Accept') == 'application/json':
@@ -131,12 +130,17 @@ def index(request):
                         'response': recaptcha_token
                     }
 
-                    r = requests.post('https://www.google.com/recaptcha/api/siteverify', data=data)
+                    r = requests.post(
+                        'https://www.google.com/recaptcha/api/siteverify',
+                        data=data,
+                        timeout=5
+                    )
+                    r.raise_for_status()
 
                     result = r.json()
 
                     if result.get('success') and result.get('score', 0) >= 0.5:
-                        send_letter(name, email, message)
+                        send_letter(name, email, message, subject)
 
                         return JsonResponse({
                             'status': 'success',
@@ -147,7 +151,9 @@ def index(request):
                         return JsonResponse({
                             'status': 'error',
                             'message': _('Проверка безопасности не пройдена. Попробуйте еще раз.'),
-                            'errors':  [{'message': _('Низкий рейтинг reCAPTCHA. Попробуйте обновить страницу.')}]
+                            'errors': {
+                                'recaptcha': [{'message': _('Низкий рейтинг reCAPTCHA. Попробуйте обновить страницу.')}]
+                            }
                         })
 
                 else:
@@ -188,16 +194,20 @@ def index(request):
                 current_dict = getTranslateDict()
                 cache.set(cache_key, current_dict, 60 * 60)
 
+            profile = Profile.get_profile_data()
+
             return JsonResponse({
                 'status': 'success',
                 'translation': current_dict,
                 'profile': ResultEncoder(profile),
-                'categories': [ResultEncoder(item) for item in SkillCategory.objects.filter(is_published=True).prefetch_related(
-                    Prefetch(
-                        'skills',
-                        queryset=Skill.objects.filter(is_published=True).select_related('image')
-                    )
-                )],
+                'categories': [ResultEncoder(item) for item in
+                               SkillCategory.objects.filter(is_published=True).prefetch_related(
+                                   Prefetch(
+                                       'skills',
+                                       queryset=Skill.objects.filter(is_published=True).select_related('category',
+                                                                                                       'image')
+                                   )
+                               )],
                 'certificates': certificates,
                 'frontendSkills': frontendSkills,
                 'backendSkills': backendSkills,
@@ -225,7 +235,7 @@ def index(request):
                         'label': str(field.label),
                         'required': field.field.required,
                         'input_type': getattr(field.field.widget, 'input_type', 'textarea'),
-                        'initial': field.value() if field.value else '',
+                        'initial': field.value() or '',
                         'help_text': str(field.field.help_text),
                         'choices': getattr(field.field, 'choices', None)
                     } for field in form
@@ -248,6 +258,8 @@ def index(request):
             '.vite'
         )
     ).get('index.html', {})
+
+    profile = Profile.get_profile_data()
 
     ctx = {
         'site_key': settings.RECAPTCHA_PUBLIC_KEY,
