@@ -31,7 +31,8 @@ class BaseModelPublished(models.Model):
 
 class BaseModelOrderby(models.Model):
     order_by = models.FloatField(
-        help_text=_('Используйте дробные числа (например, 1.2), чтобы вставить запись между целыми числами без переименования остальных'),
+        help_text=_(
+            'Используйте дробные числа (например, 1.2), чтобы вставить запись между целыми числами без переименования остальных'),
         verbose_name=_('Порядок'),
         default=1.0
     )
@@ -82,7 +83,7 @@ class Profile(Basic):
     phone = models.CharField(
         null=True,
         blank=True,
-        max_length=15,
+        max_length=20,
         validators=[phone_validator],
         help_text=_('Введите номер телефона'),
         verbose_name=_('Номер телефона')
@@ -91,7 +92,7 @@ class Profile(Basic):
         null=True,
         blank=True,
         unique=True,
-        max_length=40,
+        max_length=254,
         help_text=_('Введите адрес вашей электронной почты'),
         verbose_name=_('Электронная почта')
     )
@@ -127,16 +128,17 @@ class Profile(Basic):
         null=True,
         blank=True,
         max_length=500,
-        help_text = _('Введите ссылку на резюме'),
+        help_text=_('Введите ссылку на резюме'),
         verbose_name=_('Ссылка на резюме')
     )
 
     def __str__(self):
-        return self.name
+        return self.name or f'Профиль #{self.id}'
 
     @property
     def title(self):
-        return f'{self.name} {self.lastname} - {self.occupation}'
+        full_name = f'{self.name or ""} {self.lastname or ""}'.strip()
+        return f'{full_name} - {self.occupation}' if self.occupation else full_name
 
     @classmethod
     def get_profile_data(cls):
@@ -158,7 +160,7 @@ class SkillCategory(Basic, BaseModelPublished, BaseModelOrderby):
     )
 
     def __str__(self):
-        return self.name
+        return self.name or f'Категория #{self.id}'
 
     class Meta:
         verbose_name = _('Категория навыков')
@@ -196,7 +198,8 @@ class Skill(Basic, BaseModelPublished, BaseModelOrderby):
     )
 
     def __str__(self):
-        return f'{self.category.name}: {self.name}'
+        category_name = self.category.name if self.category_id else ''
+        return f'{category_name or "Без категории"}: {self.name or f"Навык #{self.id}"}'
 
     class Meta:
         verbose_name = _('Навык')
@@ -252,7 +255,7 @@ class Experience(Basic, BaseModelPublished, BaseModelOrderby):
     )
 
     def __str__(self):
-        return f'{self.company}: {self.position}'
+        return f'{self.company or "Без компании"}: {self.position or f"Опыт #{self.id}"}'
 
     class Meta:
         ordering = ['-start_date']
@@ -319,13 +322,8 @@ class ProjectImage(Basic, BaseModelPublished):
     )
 
     def __str__(self):
-        if not self.id:
-            return f'Новое изображение для {self.project.title}'
-
-        ids = list(self.project.images.values_list('id', flat=True))
-        index = ids.index(self.id) + 1 if ids else None
-
-        return f'{index} для {self.project.title}'
+        project_title = self.project.title if self.project_id else 'проекта'
+        return f'Фото #{self.id or "новое"} для {project_title}'
 
     class Meta:
         ordering = ['created_at']
