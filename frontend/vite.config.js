@@ -1,7 +1,7 @@
-import { defineConfig } from 'vite'
-import { svelte } from '@sveltejs/vite-plugin-svelte'
-import { resolve } from 'path'
-import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from 'vite';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { resolve } from 'path';
+import tailwindcss from '@tailwindcss/vite';
 
 // https://vite.dev/config/
 export default defineConfig(({ command }) => {
@@ -10,7 +10,7 @@ export default defineConfig(({ command }) => {
     plugins: [tailwindcss(), svelte()],
     resolve: {
       alias: {
-        fonts: resolve('./public/fonts'), 
+        fonts: resolve('./public/fonts'),
         svg: resolve('../static/svelte/svg'),
       },
     },
