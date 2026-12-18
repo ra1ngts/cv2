@@ -1,31 +1,31 @@
 // stateCtx
 export const stateCtx = $state({
-    loading: true,
-    profile: {},
-    categories: [],
-    certificates: [],
-    frontendSkills: [],
-    backendSkills: [],
-    tools: [],
-    experience: [],
-    projects: [],
-    form: {},
-    translation: {},
-    contactsData: {
-        name: '',
-        subject: '',
-        message: '',
-        email: ''
-    },
-    isSubmitting: false,
-    formErrors: {},
-    touchedFields: {},
-    toast: {
-        show: false,
-        message: '',
-        type: 'success',
-    },
-    activeSection: 'about',
+  loading: true,
+  profile: {},
+  categories: [],
+  certificates: [],
+  frontendSkills: [],
+  backendSkills: [],
+  tools: [],
+  experience: [],
+  projects: [],
+  form: {},
+  translation: {},
+  contactsData: {
+    name: '',
+    subject: '',
+    message: '',
+    email: '',
+  },
+  isSubmitting: false,
+  formErrors: {},
+  touchedFields: {},
+  toast: {
+    show: false,
+    message: '',
+    type: 'success',
+  },
+  activeSection: 'about',
 });
 
 export const contactForm = (recaptcha_token = null) => {

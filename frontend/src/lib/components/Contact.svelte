@@ -100,7 +100,7 @@
   }
 </script>
 
-<div class="space-y-4 max-w-md">
+<div class="max-w-md space-y-4">
   {#each ordering as orderItem}
     {#if stateCtx.form[orderItem]}
       {@const field = stateCtx.form[orderItem]}
@@ -116,10 +116,9 @@
             oninput={() => stateCtx.touchedFields[orderItem] && checkFields()}
             rows="5"
             placeholder={showError ? stateCtx.formErrors[orderItem] : field.label}
-            class="block w-full rounded-2xl shadow-sm transition-all duration-300 outline-none p-2.5 border {showError
+            class="block w-full rounded-2xl border p-2.5 shadow-sm transition-all duration-300 outline-none {showError
               ? 'border-red-500 focus:border-red-500 focus:ring-red-200/20'
-              : 'border-gray-500 focus:border-cyan-200 focus:ring-cyan-200/10'}"
-          ></textarea>
+              : 'border-gray-500 focus:border-cyan-200 focus:ring-cyan-200/10'}"></textarea>
         {:else}
           <input
             type={field.input_type}
@@ -130,7 +129,7 @@
             oninput={() => stateCtx.touchedFields[orderItem] && checkFields()}
             placeholder={showError ? stateCtx.formErrors[orderItem] : field.label}
             required={field.required}
-            class="block w-full rounded-2xl shadow-sm transition-all duration-300 outline-none p-2.5 border {showError
+            class="block w-full rounded-2xl border p-2.5 shadow-sm transition-all duration-300 outline-none {showError
               ? 'border-red-500 focus:border-red-500 focus:ring-red-200/20'
               : 'border-gray-500 focus:border-cyan-200 focus:ring-cyan-200/10'}"
           />
@@ -142,7 +141,7 @@
   <button
     onclick={handleSend}
     disabled={stateCtx.isSubmitting}
-    class="disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-cyan-400 disabled:shadow-none w-full py-3 px-4 bg-cyan-400 hover:bg-cyan-200 hover:cursor-pointer text-cyan-800 font-bold rounded-2xl transition-colors duration-300 shadow-lg shadow-cyan-400/30"
+    class="w-full rounded-2xl bg-cyan-400 px-4 py-3 font-bold text-cyan-800 shadow-lg shadow-cyan-400/30 transition-colors duration-300 hover:cursor-pointer hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:bg-cyan-400"
   >
     {stateCtx.isSubmitting ? stateCtx.translation.contact?.post.sending : stateCtx.translation.contact?.post.submit}
   </button>

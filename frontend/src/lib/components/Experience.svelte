@@ -6,16 +6,16 @@
 {#if stateCtx.experience.length > 0}
   {#each stateCtx.experience as entry}
     <div
-      class="grid sm:grid-cols-3 mb-4 grid-cols-1 group sm:gap-4 gap-2 p-4 rounded-3xl transition-all duration-300 bg-white/5 shadow-2xl backdrop-blur-md hover:bg-white/5 lg:bg-transparent lg:hover:backdrop-blur-md
-        lg:hover:shadow-2xl lg:hover:shadow-cyan-950/20"
+      class="group mb-4 grid grid-cols-1 gap-2 rounded-3xl bg-white/5 p-4 shadow-2xl backdrop-blur-md transition-all duration-300 hover:bg-white/5 sm:grid-cols-3 sm:gap-4 lg:bg-transparent lg:hover:shadow-2xl
+        lg:hover:shadow-cyan-950/20 lg:hover:backdrop-blur-md"
     >
       <div class="col-span-1 flex gap-2 [&_svg]:fill-gray-500">
         <div>
-          <svg class="w-full h-6 object-cover" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"
-            ><path
+          <svg class="h-6 w-full object-cover" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+            <path
               d="M120 0c13.3 0 24 10.7 24 24l0 40 160 0 0-40c0-13.3 10.7-24 24-24s24 10.7 24 24l0 40 32 0c35.3 0 64 28.7 64 64l0 288c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 128C0 92.7 28.7 64 64 64l32 0 0-40c0-13.3 10.7-24 24-24zm0 112l-56 0c-8.8 0-16 7.2-16 16l0 48 352 0 0-48c0-8.8-7.2-16-16-16l-264 0zM48 224l0 192c0 8.8 7.2 16 16 16l320 0c8.8 0 16-7.2 16-16l0-192-352 0z"
-            /></svg
-          >
+            />
+          </svg>
         </div>
 
         <div>
@@ -24,10 +24,10 @@
       </div>
 
       <div class="col-span-2">
-        <div class="grid grid-cols-1 sm:gap-4 gap-2">
-          <div class="flex justify-between w-full">
+        <div class="grid grid-cols-1 gap-2 sm:gap-4">
+          <div class="flex w-full justify-between">
             <h3
-              class="sm:text-lg font-bold transition-colors duration-300 text-cyan-200 lg:text-gray-500 lg:group-hover:text-cyan-200"
+              class="font-bold text-cyan-200 transition-colors duration-300 sm:text-lg lg:text-gray-500 lg:group-hover:text-cyan-200"
             >
               {entry.position} | {entry.company}
             </h3>
@@ -37,11 +37,11 @@
               aria-label={entry.company_url}
               target="_blank"
               rel="noopener noreferrer"
-              class="group block group/link ps-2"
+              class="group group/link block ps-2"
             >
               <svg
-                class="shrink-0 h-6 w-6 sm:h-7 sm:w-7 transition-colors duration-300 fill-current
-                text-cyan-200 lg:text-gray-500 lg:group-hover/link:text-cyan-200"
+                class="h-6 w-6 shrink-0 fill-current text-cyan-200 transition-colors duration-300 sm:h-7
+                sm:w-7 lg:text-gray-500 lg:group-hover/link:text-cyan-200"
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 640 640"
               >
@@ -57,17 +57,17 @@
           </div>
 
           {#if entry.skills && entry.skills.length > 0}
-            <div class="flex flex-wrap flex-row gap-2">
+            <div class="flex flex-row flex-wrap gap-2">
               {#each entry.skills as skill}
                 {#if skill.category.name !== 'Certificate'}
                   <div
-                    class="flex items-center rounded-full group-hover:bg-gray-300 group bg-gray-300 lg:bg-gray-800 p-1 sm:p-2 transition-colors duration-300 lg:group-hover:bg-gray-300"
+                    class="group flex items-center rounded-full bg-gray-300 p-1 transition-colors duration-300 group-hover:bg-gray-300 sm:p-2 lg:bg-gray-800 lg:group-hover:bg-gray-300"
                   >
                     {#if skill.image}
                       <img
                         src={skill.image}
                         alt={skill.name}
-                        class="flex w-5 h-5 sm:w-6 sm:h-6 object-contain lg:grayscale transition-all duration-300 lg:group-hover:grayscale-0"
+                        class="flex h-5 w-5 object-contain transition-all duration-300 sm:h-6 sm:w-6 lg:grayscale lg:group-hover:grayscale-0"
                         loading="lazy"
                       />
                     {/if}

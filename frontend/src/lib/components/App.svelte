@@ -109,17 +109,17 @@
 {#if stateCtx.loading}
   <Loader />
 {:else}
-  <div class="relative min-h-screen bg-slate-950 overflow-hidden" id="flashlight-container">
+  <div class="relative min-h-screen overflow-hidden bg-slate-950" id="flashlight-container">
     <div class="fixed top-0 z-100 w-full bg-linear-to-b from-gray-950/80 to-gray-800/40 backdrop-blur-md">
       <div class="container p-4">
-        <nav class="flex justify-between items-center gap-2 overflow-x-auto no-scrollbar">
+        <nav class="no-scrollbar flex items-center justify-between gap-2 overflow-x-auto">
           {#each sections as section}
             <button
               onclick={() => scrollTo(section.id)}
-              class="transition-colors duration-300 hover:text-cyan-200 text-sm sm:text-base md:text-xl font-semibold {stateCtx.activeSection ===
+              class="text-sm font-semibold transition-colors duration-300 hover:text-cyan-200 sm:text-base md:text-xl {stateCtx.activeSection ===
               section.id
                 ? 'text-cyan-400'
-                : 'text-gray-500 cursor-pointer'}"
+                : 'cursor-pointer text-gray-500'}"
             >
               {section.label}
             </button>
@@ -128,7 +128,7 @@
       </div>
     </div>
 
-    <div class="container pt-20 px-4 relative z-10">
+    <div class="relative z-10 container px-4 pt-20">
       <div
         bind:this={flashlightElement}
         id="flashlight"
@@ -136,38 +136,38 @@
         style="background: radial-gradient(600px at 50% 50%, rgba(255, 255, 255, 0.15), transparent 80%);"
       ></div>
 
-      <section id="about" class="py-0 sm:py-10 lg:py-20 scroll-mt-20">
+      <section id="about" class="scroll-mt-20 py-0 sm:py-10 lg:py-20">
         <Profile />
       </section>
 
-      <section id="experience" class="py-20 scroll-mt-20">
-        <h2 class="text-4xl pb-4">{stateCtx.translation.app?.sectionTitle.experience}</h2>
-        <hr class="py-2 border-gray-500/50 opacity-50" />
+      <section id="experience" class="scroll-mt-20 py-20">
+        <h2 class="pb-4 text-4xl">{stateCtx.translation.app?.sectionTitle.experience}</h2>
+        <hr class="border-gray-500/50 py-2 opacity-50" />
         <Experience />
       </section>
 
-      <section id="projects" class="py-20 scroll-mt-20">
-        <h2 class="text-4xl pb-4">{stateCtx.translation.app?.sectionTitle.projects}</h2>
-        <hr class="py-2 border-gray-500/50 opacity-50" />
+      <section id="projects" class="scroll-mt-20 py-20">
+        <h2 class="pb-4 text-4xl">{stateCtx.translation.app?.sectionTitle.projects}</h2>
+        <hr class="border-gray-500/50 py-2 opacity-50" />
         <Projects />
       </section>
 
-      <section id="contact" class="py-20 scroll-mt-20">
-        <h2 class="text-4xl pb-4">{stateCtx.translation.app?.sectionTitle.contact}</h2>
-        <hr class="py-2 border-gray-500/50 opacity-50" />
+      <section id="contact" class="scroll-mt-20 py-20">
+        <h2 class="pb-4 text-4xl">{stateCtx.translation.app?.sectionTitle.contact}</h2>
+        <hr class="border-gray-500/50 py-2 opacity-50" />
         <Contact />
       </section>
 
       <Toast />
 
-      <div class="flex py-4 items-center justify-center text-gray-800 gap-2 transition-colors duration-300 group">
+      <div class="group flex items-center justify-center gap-2 py-4 text-gray-800 transition-colors duration-300">
         <a
           href="mailto:{stateCtx.profile.email}"
-          class="flex items-center gap-2 transition-colors duration-300 group-hover:text-cyan-200 text-xs sm:text-lg"
+          class="flex items-center gap-2 text-xs transition-colors duration-300 group-hover:text-cyan-200 sm:text-lg"
           aria-label="Mail to: {stateCtx.profile.email}"
         >
           <svg
-            class="h-7 w-7 sm:h-8 sm:w-8 fill-gray-800 transition-colors duration-300 group-hover:fill-cyan-200"
+            class="h-7 w-7 fill-gray-800 transition-colors duration-300 group-hover:fill-cyan-200 sm:h-8 sm:w-8"
             viewBox="0 0 24 24"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"

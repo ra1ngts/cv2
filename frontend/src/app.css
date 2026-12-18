@@ -1,6 +1,6 @@
-@import "tailwindcss";
-@source "../../**/*.svelte";
-@source "./lib/**/*.svelte";
+@import 'tailwindcss';
+@source '../../**/*.svelte';
+@source './lib/**/*.svelte';
 
 @font-face {
   font-family: 'Roboto';
@@ -52,7 +52,7 @@
 
 @layer base {
   :root {
-    --font-roboto: "Roboto", ui-sans-serif, system-ui, sans-serif;
+    --font-roboto: 'Roboto', ui-sans-serif, system-ui, sans-serif;
     scroll-behavior: smooth;
     --swiper-preloader-color: var(--color-gray-700);
   }
@@ -65,7 +65,7 @@
 
   body {
     font-family: var(--font-roboto);
-    @apply antialiased bg-linear-to-t from-gray-950 to-gray-900 text-gray-500;
+    @apply bg-linear-to-t from-gray-950 to-gray-900 text-gray-500 antialiased;
   }
 }
 
@@ -91,7 +91,7 @@
 }
 
 .typing-text {
-  white-space: normal; 
+  white-space: normal;
   overflow: visible;
   width: auto;
   border-right: none;
@@ -104,17 +104,28 @@
 }
 
 @keyframes typing {
-  from { width: 0 }
-  to { width: 100% }
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
 }
 
 @keyframes blink {
-  from, to { border-color: transparent }
-  50% { border-color: var(--color-gray-300) }
+  from,
+  to {
+    border-color: transparent;
+  }
+  50% {
+    border-color: var(--color-gray-300);
+  }
 }
 
 @keyframes fadeIn {
-  to { opacity: 1; }
+  to {
+    opacity: 1;
+  }
 }
 
 .swiper-button-prev {
@@ -167,7 +178,7 @@
     overflow: hidden;
     border-right: 2px solid var(--color-gray-300);
     width: 0;
-    animation: 
+    animation:
       typing 3.5s steps(30, end) forwards,
       blink 1s step-end infinite;
   }
