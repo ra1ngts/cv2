@@ -17,19 +17,19 @@
     checkFields();
 
     if (!stateCtx.contactsData.name) {
-      stateCtx.formErrors['name'] = stateCtx.translation.contact?.errors.name;
+      stateCtx.formErrors['name'] = stateCtx.translation?.contact?.errors?.name;
     }
 
     if (!isEmailValidate(stateCtx.contactsData.email)) {
-      stateCtx.formErrors['email'] = stateCtx.translation.contact?.errors.email;
+      stateCtx.formErrors['email'] = stateCtx.translation?.contact?.errors?.email;
     }
 
     if (!stateCtx.contactsData.subject) {
-      stateCtx.formErrors['subject'] = stateCtx.translation.contact?.errors.subject;
+      stateCtx.formErrors['subject'] = stateCtx.translation?.contact?.errors?.subject;
     }
 
     if (!stateCtx.contactsData.message) {
-      stateCtx.formErrors['message'] = stateCtx.translation.contact?.errors.message;
+      stateCtx.formErrors['message'] = stateCtx.translation?.contact?.errors?.message;
     }
 
     if (Object.keys(stateCtx.formErrors).length > 0) {
@@ -37,24 +37,24 @@
       return;
     }
 
-    let retry = 0;
-
-    while (typeof window.grecaptcha === 'undefined' || !window.grecaptcha.execute) {
-      await new Promise((r) => setTimeout(r, 100));
-      if (retry++ > 50) throw new Error('reCAPTCHA load timeout');
-    }
-
-    const token = await new Promise((resolve, reject) => {
-      window.grecaptcha.ready(() => {
-        window.grecaptcha.execute(window.RECAPTCHA_SITE_KEY, { action: 'submit' }).then(resolve).catch(reject);
-      });
-    });
-
-    if (!token) throw new Error('Failed to generate captcha token');
-
-    const request = contactForm(token);
-
     try {
+      let retry = 0;
+
+      while (typeof window.grecaptcha === 'undefined' || !window.grecaptcha.execute) {
+        await new Promise((r) => setTimeout(r, 100));
+        if (retry++ > 50) throw new Error('reCAPTCHA load timeout');
+      }
+
+      const token = await new Promise((resolve, reject) => {
+        window.grecaptcha.ready(() => {
+          window.grecaptcha.execute(window.RECAPTCHA_SITE_KEY, { action: 'submit' }).then(resolve).catch(reject);
+        });
+      });
+
+      if (!token) throw new Error('Failed to generate captcha token');
+
+      const request = contactForm(token);
+
       const response = await fetch('', {
         method: 'POST',
         body: request,
@@ -73,7 +73,8 @@
 
       if (result.status === 'success') {
         stateCtx.contactsData = { name: '', email: '', subject: '', message: '' };
-        showToast(stateCtx.translation.contact?.post.success, 'success');
+        ordering.forEach((key) => (stateCtx.touchedFields[key] = false));
+        showToast(stateCtx.translation?.contact?.post?.success, 'success');
         console.log('Message sent successfully!');
       } else {
         const cleanedErrors = {};
@@ -143,6 +144,6 @@
     disabled={stateCtx.isSubmitting}
     class="w-full rounded-2xl bg-cyan-400 px-4 py-3 font-bold text-cyan-800 shadow-lg shadow-cyan-400/30 transition-colors duration-300 hover:cursor-pointer hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:bg-cyan-400"
   >
-    {stateCtx.isSubmitting ? stateCtx.translation.contact?.post.sending : stateCtx.translation.contact?.post.submit}
+    {stateCtx.isSubmitting ? stateCtx.translation?.contact?.post?.sending : stateCtx.translation?.contact?.post?.submit}
   </button>
 </div>
