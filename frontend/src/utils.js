@@ -7,7 +7,6 @@ export function formateDate(date) {
   const dateObj = new Date(date);
 
   if (isNaN(dateObj.getTime())) {
-    console.error(`Error date formatting: ${date}`);
     return 'Date not found';
   }
 
@@ -44,7 +43,6 @@ export function getDuration(startDate, endDate, isCurrent) {
 // Email address validation
 export function isEmailValidate(email) {
   const pattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-  // console.log('isEmailValidate:', pattern.test(email));
   return pattern.test(email);
 }
 

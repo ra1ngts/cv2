@@ -116,7 +116,6 @@
       ordering.forEach((key) => (stateCtx.touchedFields[key] = false));
       showToast(result?.message || stateCtx.translation?.contact?.post?.success, 'success');
     } catch (error) {
-      console.error('Submit Error:', error);
       const message =
         error.name === 'TypeError'
           ? isRu

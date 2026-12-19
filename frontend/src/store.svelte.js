@@ -39,6 +39,5 @@ export const contactForm = (recaptcha_token = null) => {
     form.set('recaptcha_token', recaptcha_token);
   }
 
-  console.log('contactForm has sent data:', Object.fromEntries(form.entries()));
   return form;
 };
