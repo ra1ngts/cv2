@@ -26,7 +26,7 @@ from .utils import get_svelte_manifest
 def index(request):
     lang = get_language()
 
-    if request.headers.get('Accept') == 'application/json':
+    if 'application/json' in request.headers.get('Accept', '').lower():
         try:
             if request.method == 'POST':
                 form = ContactForm(request.POST)
