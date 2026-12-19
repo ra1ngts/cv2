@@ -37,21 +37,40 @@
       return;
     }
 
+    const isRu = document.documentElement.lang?.toLowerCase().startsWith('ru');
+
     try {
       let retry = 0;
 
       while (typeof window.grecaptcha === 'undefined' || !window.grecaptcha.execute) {
         await new Promise((r) => setTimeout(r, 100));
-        if (retry++ > 50) throw new Error('reCAPTCHA load timeout');
+        if (retry++ > 50) {
+          throw new Error(
+            isRu
+              ? 'Не удалось загрузить reCAPTCHA. Проверьте блокировщики рекламы.'
+              : 'Failed to load reCAPTCHA. Check your ad blockers.',
+          );
+        }
       }
 
       const token = await new Promise((resolve, reject) => {
         window.grecaptcha.ready(() => {
-          window.grecaptcha.execute(window.RECAPTCHA_SITE_KEY, { action: 'submit' }).then(resolve).catch(reject);
+          window.grecaptcha
+            .execute(window.RECAPTCHA_SITE_KEY, { action: 'submit' })
+            .then(resolve)
+            .catch(() =>
+              reject(
+                new Error(
+                  isRu ? 'Ошибка выполнения reCAPTCHA. Обновите страницу.' : 'reCAPTCHA execution error. Refresh page.',
+                ),
+              ),
+            );
         });
       });
 
-      if (!token) throw new Error('Failed to generate captcha token');
+      if (!token) {
+        throw new Error(isRu ? 'Не получен токен безопасности.' : 'Security token missing.');
+      }
 
       const request = contactForm(token);
 
@@ -60,41 +79,52 @@
         body: request,
         headers: {
           Accept: 'application/json',
-          'X-CSRFToken': document.cookie.match(/csrftoken=([^;]+)/)?.[1],
+          'X-CSRFToken': document.cookie.match(/csrftoken=([^;]+)/)?.[1] ?? '',
           'X-Requested-With': 'XMLHttpRequest',
         },
       });
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
+      const contentType = response.headers.get('content-type') || '';
+      const result = contentType.includes('application/json') ? await response.json() : null;
 
-      const result = await response.json();
-
-      if (result.status === 'success') {
-        stateCtx.contactsData = { name: '', email: '', subject: '', message: '' };
-        ordering.forEach((key) => (stateCtx.touchedFields[key] = false));
-        showToast(stateCtx.translation?.contact?.post?.success, 'success');
-        console.log('Message sent successfully!');
-      } else {
-        const cleanedErrors = {};
-
-        for (const [field, array] of Object.entries(result.errors)) {
-          console.log('field, array', field, array);
-
-          cleanedErrors[field] = array[0]?.message;
+      if (!response.ok || result?.status === 'error') {
+        if (result?.errors) {
+          const cleanedErrors = {};
+          for (const [field, array] of Object.entries(result.errors)) {
+            cleanedErrors[field] = array[0]?.message;
+          }
+          stateCtx.formErrors = cleanedErrors;
         }
 
-        stateCtx.formErrors = cleanedErrors;
+        let serverErrorMsg = result?.message;
+        if (!serverErrorMsg) {
+          if (response.status === 403) {
+            serverErrorMsg = isRu
+              ? 'Сессия устарела (CSRF). Обновите страницу.'
+              : 'Session expired (CSRF). Please refresh the page.';
+          } else if (response.status >= 500) {
+            serverErrorMsg = isRu ? 'Ошибка сервера. Попробуйте позже.' : 'Server error. Please try again later.';
+          } else {
+            serverErrorMsg = isRu ? `Ошибка отправки (${response.status})` : `Submission error (${response.status})`;
+          }
+        }
 
-        const errorMessage = result.message;
-        showToast(errorMessage, 'error');
-        console.log('stateCtx.formErrors', stateCtx.formErrors);
-        console.log(result.message);
+        throw new Error(serverErrorMsg);
       }
+
+      stateCtx.contactsData = { name: '', email: '', subject: '', message: '' };
+      ordering.forEach((key) => (stateCtx.touchedFields[key] = false));
+      showToast(result?.message || stateCtx.translation?.contact?.post?.success, 'success');
     } catch (error) {
-      console.error('Network Error:', error);
-      showToast('Network Error', 'error');
+      console.error('Submit Error:', error);
+      const message =
+        error.name === 'TypeError'
+          ? isRu
+            ? 'Нет соединения с сервером. Проверьте интернет.'
+            : 'No connection to the server. Check your internet.'
+          : error.message;
+
+      showToast(message, 'error');
     } finally {
       stateCtx.isSubmitting = false;
     }

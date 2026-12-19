@@ -7,41 +7,59 @@
   import Contact from './Contact.svelte';
   import Toast from './Toast.svelte';
   import Loader from './Loader.svelte';
+  import { showToast } from '../../utils';
 
   const getCtx = async () => {
     stateCtx.loading = true;
+
+    const isRu = document.documentElement.lang?.toLowerCase().startsWith('ru');
 
     try {
       const response = await fetch(window.location.pathname, {
         method: 'GET',
         headers: {
           Accept: 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
         },
       });
 
-      const data = await response.json();
+      const contentType = response.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await response.json() : null;
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+      if (!response.ok || data?.status !== 'success') {
+        const errorMsg =
+          data?.message ||
+          (response.status >= 500
+            ? isRu
+              ? 'Ошибка на стороне сервера. Попробуйте обновить страницу.'
+              : 'Server error. Please try refreshing the page.'
+            : isRu
+              ? `Ошибка загрузки данных (${response.status})`
+              : `Failed to load data (${response.status})`);
+
+        throw new Error(errorMsg);
       }
 
-      if (data.status === 'success') {
-        stateCtx.profile = data.profile;
-        stateCtx.categories = data.categories;
-        stateCtx.certificates = data.certificates;
-        stateCtx.backendSkills = data.backendSkills;
-        stateCtx.frontendSkills = data.frontendSkills;
-        stateCtx.tools = data.tools;
-        stateCtx.experience = data.experience;
-        stateCtx.projects = data.projects;
-        stateCtx.form = data.form;
-        stateCtx.translation = data.translation;
-        // console.log('index (GET) successfully sending:', data);
-      } else {
-        console.error('index (GET) sending error:', data);
-      }
+      stateCtx.profile = data.profile;
+      stateCtx.categories = data.categories;
+      stateCtx.certificates = data.certificates;
+      stateCtx.backendSkills = data.backendSkills;
+      stateCtx.frontendSkills = data.frontendSkills;
+      stateCtx.tools = data.tools;
+      stateCtx.experience = data.experience;
+      stateCtx.projects = data.projects;
+      stateCtx.form = data.form;
+      stateCtx.translation = data.translation;
     } catch (error) {
       console.error('Fetch error:', error);
+      const message =
+        error.name === 'TypeError'
+          ? isRu
+            ? 'Нет соединения с сервером. Проверьте интернет.'
+            : 'No connection to the server. Check your internet.'
+          : error.message;
+
+      showToast(message, 'error');
     } finally {
       stateCtx.loading = false;
     }
