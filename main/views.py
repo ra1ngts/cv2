@@ -68,13 +68,14 @@ def index(request):
                             'errors': {
                                 'recaptcha': [{'message': _('Низкий рейтинг reCAPTCHA. Попробуйте обновить страницу.')}]
                             }
-                        })
+                        }, status=400)
 
                 else:
                     return JsonResponse({
                         'status': 'error',
+                        'message': _('Проверьте правильность заполнения полей.'),
                         'errors': form.errors.get_json_data()
-                    })
+                    }, status=400)
 
             form = ContactForm()
 
@@ -151,11 +152,17 @@ def index(request):
                 }
             })
 
-        except Exception as e:
+        except requests.RequestException:
             return JsonResponse({
                 'status': 'error',
-                'message': str(e)
-            })
+                'message': _('Не удалось связаться с сервисом проверки reCAPTCHA. Попробуйте позже.')
+            }, status=503)
+
+        except Exception:
+            return JsonResponse({
+                'status': 'error',
+                'message': _('Внутренняя ошибка сервера. Попробуйте позже.')
+            }, status=500)
 
     manifest = get_svelte_manifest(
         os.path.join(
