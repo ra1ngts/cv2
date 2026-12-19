@@ -8,7 +8,6 @@ from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _, get_language
 
 import requests
-from easy_thumbnails.files import get_thumbnailer
 
 from .email import send_letter
 from .forms import ContactForm
@@ -22,91 +21,6 @@ from .models import (
 )
 from .translation_dict import getTranslateDict
 from .utils import get_svelte_manifest
-
-
-def get_thumb(image_field, size=(800, 0), crop=False):
-    if not image_field:
-        return None
-
-    url_lower = image_field.url.lower()
-    if url_lower.endswith('.svg') or '.svg?' in url_lower:
-        return image_field.url
-
-    try:
-        options = {'size': size, 'crop': crop, 'quality': 80}
-        return get_thumbnailer(image_field).get_thumbnail(options).url
-    except Exception:
-        return image_field.url
-
-
-def ResultEncoder(obj):
-    if isinstance(obj, Profile):
-        return {
-            'id': obj.id,
-            'name': obj.name,
-            'lastname': obj.lastname,
-            'image': get_thumb(obj.image, size=(300, 300), crop=True) if obj.image else None,
-            'occupation': obj.occupation,
-            'description': obj.description,
-            'phone': obj.phone,
-            'email': obj.email,
-            'whatsapp': obj.whatsapp,
-            'telegram': obj.telegram,
-            'linkedin': obj.linkedin,
-            'github': obj.github,
-            'cv': obj.cv
-        }
-
-    if isinstance(obj, SkillCategory):
-        return {
-            'id': obj.id,
-            'name': obj.name,
-            'skills': [ResultEncoder(item) for item in obj.skills.all()]
-        }
-
-    if isinstance(obj, Skill):
-        return {
-            'id': obj.id,
-            'category': {
-                'name': obj.category.name
-            },
-            'name': obj.name,
-            'image': get_thumb(obj.image, size=(1100, 0) if obj.category.name == 'Certificate' else (150, 150),
-                               crop=True if obj.category.name != 'Certificate' else False) if obj.image else None,
-            'skill_url': obj.skill_url
-        }
-
-    if isinstance(obj, Experience):
-        return {
-            'id': obj.id,
-            'skills': [ResultEncoder(item) for item in obj.skills.all()],
-            'company': obj.company,
-            'company_url': obj.company_url,
-            'position': obj.position,
-            'start_date': obj.start_date.strftime('%Y-%m-%d'),
-            'end_date': obj.end_date.strftime('%Y-%m-%d') if obj.end_date else None,
-            'is_current': obj.is_current,
-            'achievements': obj.achievements
-        }
-
-    if isinstance(obj, Project):
-        return {
-            'id': obj.id,
-            'title': obj.title,
-            'description': obj.description,
-            'images': [
-                get_thumb(img.image, size=(1600, 0)) for img in obj.images.all() if img.image
-            ],
-            'technologies': [{
-                'category': {
-                    'name': value.category.name
-                },
-                'name': value.name,
-                'image': value.image.url if value.image else None
-            } for value in obj.technologies.all()],
-            'github_url': obj.github_url,
-            'live_demo_url': obj.live_demo_url
-        }
 
 
 def index(request):
@@ -171,7 +85,7 @@ def index(request):
             tools = []
 
             for skill in skills:
-                encoded = ResultEncoder(skill)
+                encoded = skill.to_dict()
 
                 match skill.category.name:
                     case 'Certificate':
@@ -199,37 +113,32 @@ def index(request):
             return JsonResponse({
                 'status': 'success',
                 'translation': current_dict,
-                'profile': ResultEncoder(profile),
-                'categories': [ResultEncoder(item) for item in
-                               SkillCategory.objects.filter(is_published=True).prefetch_related(
-                                   Prefetch(
-                                       'skills',
-                                       queryset=Skill.objects.filter(is_published=True).select_related('category',
-                                                                                                       'image')
-                                   )
-                               )],
+                'profile': profile.to_dict(),
+                'categories': [
+                    item.to_dict() for item in SkillCategory.objects.filter(is_published=True).prefetch_related(
+                        Prefetch('skills', queryset=Skill.objects.filter(is_published=True).select_related(
+                            'category',
+                            'image'))
+                    )
+                ],
                 'certificates': certificates,
                 'frontendSkills': frontendSkills,
                 'backendSkills': backendSkills,
                 'tools': tools,
                 'experience': [
-                    ResultEncoder(item) for item in Experience.objects.filter(is_published=True).prefetch_related(
-                        Prefetch(
-                            'skills',
-                            queryset=Skill.objects.select_related('category', 'image')
-                        )
-                    )
+                    item.to_dict() for item in Experience.objects.filter(is_published=True).prefetch_related(
+                        Prefetch('skills', queryset=Skill.objects.select_related('category', 'image')))
                 ],
-                'projects': [ResultEncoder(item) for item in Project.objects.filter(is_published=True).prefetch_related(
-                    Prefetch(
-                        'technologies',
-                        queryset=Skill.objects.select_related('category', 'image')
-                    ),
-                    Prefetch(
-                        'images',
-                        queryset=ProjectImage.objects.filter(is_published=True).select_related('image'),
-                    )
-                ).order_by('order_by')],
+                'projects': [
+                    item.to_dict() for item in Project.objects.filter(is_published=True).prefetch_related(
+                        Prefetch('technologies', queryset=Skill.objects.select_related(
+                            'category',
+                            'image')),
+                        Prefetch(
+                            'images', queryset=ProjectImage.objects.filter(is_published=True).select_related('image'),
+                        )
+                    ).order_by('order_by')
+                ],
                 'form': {
                     field.name: {
                         'label': str(field.label),

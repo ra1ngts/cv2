@@ -4,6 +4,8 @@ from django.utils.translation import gettext_lazy as _
 
 from filer.fields.image import FilerImageField
 
+from main.utils import get_thumb
+
 
 class Basic(models.Model):
     created_at = models.DateTimeField(
@@ -145,6 +147,23 @@ class Profile(Basic):
         obj, created = cls.objects.get_or_create(pk=1)
         return obj
 
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'lastname': self.lastname,
+            'image': get_thumb(self.image, size=(300, 300), crop=True) if self.image else None,
+            'occupation': self.occupation,
+            'description': self.description,
+            'phone': self.phone,
+            'email': self.email,
+            'whatsapp': self.whatsapp,
+            'telegram': self.telegram,
+            'linkedin': self.linkedin,
+            'github': self.github,
+            'cv': self.cv
+        }
+
     class Meta:
         verbose_name = _('Личная информация')
         verbose_name_plural = _('Личная информация')
@@ -161,6 +180,13 @@ class SkillCategory(Basic, BaseModelPublished, BaseModelOrderby):
 
     def __str__(self):
         return self.name or f'Категория #{self.id}'
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'skills': [item.to_dict() for item in self.skills.all()]
+        }
 
     class Meta:
         verbose_name = _('Категория навыков')
@@ -200,6 +226,21 @@ class Skill(Basic, BaseModelPublished, BaseModelOrderby):
     def __str__(self):
         category_name = self.category.name if self.category_id else ''
         return f'{category_name or "Без категории"}: {self.name or f"Навык #{self.id}"}'
+
+    def to_dict(self):
+        is_cert = self.category.name == 'Certificate' if self.category_id else False
+
+        return {
+            'id': self.id,
+            'category': {'name': self.category.name if self.category_id else None},
+            'name': self.name,
+            'image': get_thumb(
+                self.image,
+                size=(1100, 0) if is_cert else (150, 150),
+                crop=not is_cert
+            ) if self.image else None,
+            'skill_url': self.skill_url
+        }
 
     class Meta:
         verbose_name = _('Навык')
@@ -257,6 +298,19 @@ class Experience(Basic, BaseModelPublished, BaseModelOrderby):
     def __str__(self):
         return f'{self.company or "Без компании"}: {self.position or f"Опыт #{self.id}"}'
 
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'skills': [item.to_dict() for item in self.skills.all()],
+            'company': self.company,
+            'company_url': self.company_url,
+            'position': self.position,
+            'start_date': self.start_date.strftime('%Y-%m-%d'),
+            'end_date': self.end_date.strftime('%Y-%m-%d') if self.end_date else None,
+            'is_current': self.is_current,
+            'achievements': self.achievements,
+        }
+
     class Meta:
         ordering = ['-start_date']
         verbose_name = _('Опыт')
@@ -301,6 +355,24 @@ class Project(Basic, BaseModelPublished, BaseModelOrderby):
 
     def __str__(self):
         return self.title or f'Project {self.id}'
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'title': self.title,
+            'description': self.description,
+            'images': [get_thumb(img.image, size=(1600, 0)) for img in self.images.all() if img.image],
+            'technologies': [
+                {
+                    'category': {'name': value.category.name if value.category_id else None},
+                    'name': value.name,
+                    'image': value.image.url if value.image else None,
+                }
+                for value in self.technologies.all()
+            ],
+            'github_url': self.github_url,
+            'live_demo_url': self.live_demo_url,
+        }
 
     class Meta:
         ordering = ['order_by']
