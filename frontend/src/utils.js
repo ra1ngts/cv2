@@ -50,44 +50,50 @@ export function isEmailValidate(email) {
 
 // Check touched field
 export function markAsTouched(field) {
-  stateCtx.touchedFields[field] = true;
+  if (field) {
+    stateCtx.touchedFields[field] = true;
+  }
+
   checkFields();
 }
 
 // checkFields
 export function checkFields() {
-  if (stateCtx.contactsData.name === '') {
-    stateCtx.formErrors['name'] = stateCtx.translation.contact?.errors.name;
+  if (!stateCtx.contactsData.name?.trim()) {
+    stateCtx.formErrors['name'] = stateCtx.translation?.contact?.errors?.name;
   } else {
     delete stateCtx.formErrors['name'];
   }
 
-  if (!isEmailValidate(stateCtx.contactsData.email) || stateCtx.contactsData.email === '') {
-    stateCtx.formErrors['email'] = stateCtx.translation.contact?.errors.email;
+  if (!isEmailValidate(stateCtx.contactsData.email?.trim() || '')) {
+    stateCtx.formErrors['email'] = stateCtx.translation?.contact?.errors?.email;
   } else {
     delete stateCtx.formErrors['email'];
   }
 
-  if (stateCtx.contactsData.subject === '') {
-    stateCtx.formErrors['subject'] = stateCtx.translation.contact?.errors.subject;
+  if (!stateCtx.contactsData.subject?.trim()) {
+    stateCtx.formErrors['subject'] = stateCtx.translation?.contact?.errors?.subject;
   } else {
     delete stateCtx.formErrors['subject'];
   }
 
-  if (stateCtx.contactsData.message === '') {
-    stateCtx.formErrors['message'] = stateCtx.translation.contact?.errors.message;
+  if (!stateCtx.contactsData.message?.trim()) {
+    stateCtx.formErrors['message'] = stateCtx.translation?.contact?.errors?.message;
   } else {
     delete stateCtx.formErrors['message'];
   }
 }
 
+let toastTimer;
+
 // showToast
 export function showToast(message, type = 'success') {
+  clearTimeout(toastTimer);
   stateCtx.toast.message = message;
   stateCtx.toast.type = type;
   stateCtx.toast.show = true;
 
-  setTimeout(() => {
+  toastTimer = setTimeout(() => {
     if (stateCtx.toast) {
       stateCtx.toast.show = false;
     }
