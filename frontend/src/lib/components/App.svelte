@@ -146,7 +146,7 @@
       </div>
     </div>
 
-    <div class="relative z-10 container px-4 pt-20">
+    <div class="relative z-10 container px-4 pt-16 sm:pt-20">
       <div
         bind:this={flashlightElement}
         id="flashlight"
@@ -154,23 +154,23 @@
         style="background: radial-gradient(600px at 50% 50%, rgba(255, 255, 255, 0.15), transparent 80%);"
       ></div>
 
-      <section id="about" class="scroll-mt-20 py-0 sm:py-10 lg:py-20">
+      <section id="about" class="scroll-mt-16 pt-0 pb-6 sm:scroll-mt-20 sm:pb-10 lg:pb-16">
         <Profile />
       </section>
 
-      <section id="experience" class="scroll-mt-20 py-20">
+      <section id="experience" class="scroll-mt-10 py-6 sm:scroll-mt-10 sm:py-10 lg:scroll-mt-4 lg:py-16">
         <h2 class="pb-4 text-4xl">{stateCtx.translation?.app?.sectionTitle?.experience}</h2>
         <hr class="border-gray-500/50 py-2 opacity-50" />
         <Experience />
       </section>
 
-      <section id="projects" class="scroll-mt-20 py-20">
+      <section id="projects" class="scroll-mt-10 py-6 sm:scroll-mt-10 sm:py-10 lg:scroll-mt-4 lg:py-16">
         <h2 class="pb-4 text-4xl">{stateCtx.translation?.app?.sectionTitle?.projects}</h2>
         <hr class="border-gray-500/50 py-2 opacity-50" />
         <Projects />
       </section>
 
-      <section id="contact" class="scroll-mt-20 py-20">
+      <section id="contact" class="scroll-mt-10 py-6 sm:scroll-mt-10 sm:py-10 lg:scroll-mt-4 lg:py-16">
         <h2 class="pb-4 text-4xl">{stateCtx.translation?.app?.sectionTitle?.contact}</h2>
         <hr class="border-gray-500/50 py-2 opacity-50" />
         <Contact />
