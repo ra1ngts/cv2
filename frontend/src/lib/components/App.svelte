@@ -170,7 +170,10 @@
         <Projects />
       </section>
 
-      <section id="contact" class="scroll-mt-10 py-6 sm:scroll-mt-10 sm:py-10 lg:scroll-mt-4 lg:py-16">
+      <section
+        id="contact"
+        class="min-h-[calc(100dvh-9rem)] scroll-mt-10 py-6 sm:min-h-[calc(100dvh-10rem)] sm:scroll-mt-10 sm:py-10 lg:scroll-mt-4 lg:py-16"
+      >
         <h2 class="pb-4 text-4xl">{stateCtx.translation?.app?.sectionTitle?.contact}</h2>
         <hr class="border-gray-500/50 py-2 opacity-50" />
         <Contact />
