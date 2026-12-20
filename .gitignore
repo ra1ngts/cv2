@@ -1,5 +1,7 @@
 # Django #
 *.log
+*.log.*
+logs/*.lock
 *.pot
 *.pyc
 **/__pycache__/*

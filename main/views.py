@@ -1,3 +1,4 @@
+import logging
 import os
 
 from django.conf import settings
@@ -21,6 +22,8 @@ from .models import (
 )
 from .translation_dict import getTranslateDict
 from .utils import get_svelte_manifest
+
+logger = logging.getLogger(__name__)
 
 
 def index(request):
@@ -55,6 +58,7 @@ def index(request):
 
                     if result.get('success') and result.get('score', 0) >= 0.5:
                         send_letter(name, email, message, subject)
+                        logger.info('Contact form sent from %s (%s)', name, email)
 
                         return JsonResponse({
                             'status': 'success',
@@ -62,6 +66,12 @@ def index(request):
                         })
 
                     else:
+                        logger.warning(
+                            'reCAPTCHA failed for %s: score=%s, errors=%s',
+                            email,
+                            result.get('score'),
+                            result.get('error-codes'),
+                        )
                         return JsonResponse({
                             'status': 'error',
                             'message': _('Проверка безопасности не пройдена. Попробуйте еще раз.'),
@@ -71,6 +81,7 @@ def index(request):
                         }, status=400)
 
                 else:
+                    logger.warning('Contact form validation error: %s', form.errors.as_json())
                     return JsonResponse({
                         'status': 'error',
                         'message': _('Проверьте правильность заполнения полей.'),
@@ -153,12 +164,14 @@ def index(request):
             })
 
         except requests.RequestException:
+            logger.exception('reCAPTCHA verification request failed')
             return JsonResponse({
                 'status': 'error',
                 'message': _('Не удалось связаться с сервисом проверки reCAPTCHA. Попробуйте позже.')
             }, status=503)
 
         except Exception:
+            logger.exception('Unexpected error in index view')
             return JsonResponse({
                 'status': 'error',
                 'message': _('Внутренняя ошибка сервера. Попробуйте позже.')
