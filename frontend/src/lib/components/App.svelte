@@ -171,37 +171,41 @@
 
       <section
         id="contact"
-        class="min-h-[calc(100dvh-4rem)] scroll-mt-10 py-6 sm:min-h-[calc(100dvh-5rem)] sm:scroll-mt-10 sm:py-10 lg:scroll-mt-4 lg:py-16"
+        class="flex min-h-[calc(100dvh-2.5rem)] scroll-mt-10 flex-col justify-between pt-6 pb-2 sm:min-h-[calc(100dvh-2.5rem)] sm:scroll-mt-10 sm:pt-10 lg:min-h-[calc(100dvh-1rem)] lg:scroll-mt-4 lg:pt-16"
       >
-        <h2 class="pb-4 text-4xl">{stateCtx.translation?.app?.sectionTitle?.contact}</h2>
-        <hr class="border-gray-500/50 py-2 opacity-50" />
-        <Contact />
+        <div>
+          <h2 class="pb-4 text-4xl">{stateCtx.translation?.app?.sectionTitle?.contact}</h2>
+          <hr class="border-gray-500/50 py-2 opacity-50" />
+          <Contact />
+        </div>
+
+        <div
+          class="group mt-auto flex items-center justify-center gap-2 pt-6 pb-2 text-gray-800 transition-colors duration-300"
+        >
+          <a
+            href="mailto:{stateCtx.profile?.email}"
+            class="flex items-center justify-center gap-2 transition-colors duration-300 group-hover:text-cyan-200 sm:text-lg"
+            aria-label="Mail to: {stateCtx.profile?.email}"
+          >
+            <svg
+              class="h-8 w-8 fill-gray-800 transition-colors duration-300 group-hover:fill-cyan-200"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12.24 15.25C13.02 15.25 13.79 14.96 14.38 14.44C14.69 14.17 15.17 14.2 15.44 14.51C15.71 14.82 15.68 15.3 15.37 15.57C14.5 16.34 13.39 16.76 12.24 16.76C9.62 16.76 7.49 14.63 7.49 12.01C7.49 9.39 9.62 7.26 12.24 7.26C13.39 7.26 14.51 7.68 15.37 8.45C15.68 8.72 15.71 9.2 15.44 9.51C15.16 9.82 14.69 9.85 14.38 9.58C13.79 9.06 13.03 8.77 12.24 8.77C10.45 8.77 8.99 10.23 8.99 12.02C8.99 13.81 10.45 15.25 12.24 15.25Z"
+              />
+            </svg>
+            <div class="flex items-center justify-center">
+              {new Date().getFullYear()}
+              {stateCtx.translation?.app?.copyright}
+            </div>
+          </a>
+        </div>
       </section>
 
       <Toast />
-
-      <div class="group flex items-center justify-center gap-2 py-4 text-gray-800 transition-colors duration-300">
-        <a
-          href="mailto:{stateCtx.profile?.email}"
-          class="flex items-center justify-center gap-2 transition-colors duration-300 group-hover:text-cyan-200 sm:text-lg"
-          aria-label="Mail to: {stateCtx.profile?.email}"
-        >
-          <svg
-            class="h-8 w-8 fill-gray-800 transition-colors duration-300 group-hover:fill-cyan-200"
-            viewBox="0 0 24 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12.24 15.25C13.02 15.25 13.79 14.96 14.38 14.44C14.69 14.17 15.17 14.2 15.44 14.51C15.71 14.82 15.68 15.3 15.37 15.57C14.5 16.34 13.39 16.76 12.24 16.76C9.62 16.76 7.49 14.63 7.49 12.01C7.49 9.39 9.62 7.26 12.24 7.26C13.39 7.26 14.51 7.68 15.37 8.45C15.68 8.72 15.71 9.2 15.44 9.51C15.16 9.82 14.69 9.85 14.38 9.58C13.79 9.06 13.03 8.77 12.24 8.77C10.45 8.77 8.99 10.23 8.99 12.02C8.99 13.81 10.45 15.25 12.24 15.25Z"
-            />
-          </svg>
-          <div class="flex items-center justify-center">
-            {new Date().getFullYear()}
-            {stateCtx.translation?.app?.copyright}
-          </div>
-        </a>
-      </div>
     </div>
   </div>
 {/if}
