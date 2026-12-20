@@ -9,6 +9,7 @@ from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _, get_language
 
 import requests
+from django.views.decorators.csrf import ensure_csrf_cookie
 
 from .email import send_letter
 from .forms import ContactForm
@@ -25,7 +26,7 @@ from .utils import get_svelte_manifest
 
 logger = logging.getLogger(__name__)
 
-
+@ensure_csrf_cookie
 def index(request):
     lang = get_language()
 
