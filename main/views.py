@@ -90,7 +90,7 @@ def index(request):
 
             form = ContactForm()
 
-            skills = Skill.objects.filter(is_published=True).select_related('category', 'image')
+            skills = Skill.objects.filter(is_published=True).select_related('category', 'image').order_by('order_by')
             certificates = []
             frontendSkills = []
             backendSkills = []
