@@ -8,7 +8,6 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _, get_language
 
-import requests
 from django.views.decorators.csrf import ensure_csrf_cookie
 
 from .email import send_letter
@@ -26,6 +25,7 @@ from .utils import get_svelte_manifest
 
 logger = logging.getLogger(__name__)
 
+
 @ensure_csrf_cookie
 def index(request):
     lang = get_language()
@@ -36,50 +36,19 @@ def index(request):
                 form = ContactForm(request.POST)
 
                 if form.is_valid():
-                    name = form.cleaned_data['name']
-                    email = form.cleaned_data['email']
-                    subject = form.cleaned_data['subject']
-                    message = form.cleaned_data['message']
+                    data = form.cleaned_data
+                    name = data['name']
+                    email = data['email']
+                    subject = data['subject']
+                    message = data['message']
 
-                    recaptcha_token = request.POST.get('recaptcha_token')
+                    send_letter(name, email, subject, message)
+                    logger.info('Contact form sent from %s (%s)', name, email)
 
-                    data = {
-                        'secret': settings.RECAPTCHA_PRIVATE_KEY,
-                        'response': recaptcha_token
-                    }
-
-                    r = requests.post(
-                        'https://www.google.com/recaptcha/api/siteverify',
-                        data=data,
-                        timeout=5
-                    )
-                    r.raise_for_status()
-
-                    result = r.json()
-
-                    if result.get('success') and result.get('score', 0) >= 0.5:
-                        send_letter(name, email, message, subject)
-                        logger.info('Contact form sent from %s (%s)', name, email)
-
-                        return JsonResponse({
-                            'status': 'success',
-                            'message': _('Ваше сообщение успешно отправлено')
-                        })
-
-                    else:
-                        logger.warning(
-                            'reCAPTCHA failed for %s: score=%s, errors=%s',
-                            email,
-                            result.get('score'),
-                            result.get('error-codes'),
-                        )
-                        return JsonResponse({
-                            'status': 'error',
-                            'message': _('Проверка безопасности не пройдена. Попробуйте еще раз.'),
-                            'errors': {
-                                'recaptcha': [{'message': _('Низкий рейтинг reCAPTCHA. Попробуйте обновить страницу.')}]
-                            }
-                        }, status=400)
+                    return JsonResponse({
+                        'status': 'success',
+                        'message': _('Ваше сообщение успешно отправлено')
+                    }, status=200)
 
                 else:
                     logger.warning('Contact form validation error: %s', form.errors.as_json())
@@ -160,16 +129,9 @@ def index(request):
                         'initial': field.value() or '',
                         'help_text': str(field.field.help_text),
                         'choices': getattr(field.field, 'choices', None)
-                    } for field in form
+                    } for field in form if not field.is_hidden
                 }
             })
-
-        except requests.RequestException:
-            logger.exception('reCAPTCHA verification request failed')
-            return JsonResponse({
-                'status': 'error',
-                'message': _('Не удалось связаться с сервисом проверки reCAPTCHA. Попробуйте позже.')
-            }, status=503)
 
         except Exception:
             logger.exception('Unexpected error in index view')
