@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 17:38+0300\n"
+"POT-Creation-Date: 2026-12-27 18:35+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,11 +16,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: .\cv2\settings.py:143
+#: .\cv2\settings.py:138
 msgid "Русский"
 msgstr "Russian"
 
-#: .\cv2\settings.py:144
+#: .\cv2\settings.py:139
 msgid "Английский"
 msgstr "English"
 
@@ -52,33 +52,62 @@ msgstr "Images"
 msgid "Главная"
 msgstr "Home"
 
-#: .\main\forms.py:8 .\main\models.py:56
+#: .\main\forms.py:17 .\main\models.py:56
 msgid "Имя"
 msgstr "Name"
 
-#: .\main\forms.py:10
+#: .\main\forms.py:21
 msgid "Ваше имя"
 msgstr "Your Name"
 
-#: .\main\forms.py:13 .\main\models.py:99
+#: .\main\forms.py:24 .\main\models.py:99
 msgid "Электронная почта"
 msgstr "Email address"
 
-#: .\main\forms.py:15
+#: .\main\forms.py:27
 msgid "example@example.com"
 msgstr "example@example.com"
 
-#: .\main\forms.py:18
+#: .\main\forms.py:30
 msgid "Тема"
 msgstr "Subject"
 
-#: .\main\forms.py:23
+#: .\main\forms.py:36
 msgid "Сообщение"
 msgstr "Message"
 
-#: .\main\forms.py:24
+#: .\main\forms.py:40
 msgid "Ваше сообщение..."
 msgstr "Your message..."
+
+#: .\main\forms.py:50
+msgid "Имя должно содержать минимум 2 символа."
+msgstr "Name must contain at least 2 characters."
+
+#: .\main\forms.py:53
+msgid "Имя может содержать только буквы, пробелы, дефис и апостроф."
+msgstr "Name can only contain letters, spaces, hyphens, and apostrophes."
+
+#: .\main\forms.py:63
+msgid "Тема слишком короткая."
+msgstr "Subject is too short."
+
+#: .\main\forms.py:70
+msgid "Сообщение слишком короткое после очистки от лишних символов."
+msgstr "Message is too short after removing invalid characters."
+
+#: .\main\forms.py:96
+msgid "Не удалось выполнить проверку безопасности. Попробуйте ещё раз."
+msgstr "Security check failed. Please try again."
+
+#: .\main\forms.py:106
+msgid ""
+"Проверка безопасности не пройдена. Обновите страницу и попробуйте снова."
+msgstr "Security verification failed. Please refresh the page and try again."
+
+#: .\main\forms.py:117
+msgid "Сообщение не должно полностью дублировать тему."
+msgstr "The message must not completely duplicate the subject."
 
 #: .\main\models.py:13
 msgid "Создано"
@@ -439,26 +468,15 @@ msgstr "Submit"
 msgid "по настоящее время"
 msgstr "Present"
 
-#: .\main\views.py:61
+#: .\main\views.py:50
 msgid "Ваше сообщение успешно отправлено"
 msgstr "Your message has been sent successfully"
 
-#: .\main\views.py:67
-msgid "Проверка безопасности не пройдена. Попробуйте еще раз."
-msgstr "Security check failed. Please try again."
-
-#: .\main\views.py:69
-msgid "Низкий рейтинг reCAPTCHA. Попробуйте обновить страницу."
-msgstr "Low reCAPTCHA score. Please refresh the page."
-
-#: .\main\views.py:76
+#: .\main\views.py:57
 msgid "Проверьте правильность заполнения полей."
 msgstr "Please check that all fields are filled out correctly."
 
-#: .\main\views.py:158
-msgid "Не удалось связаться с сервисом проверки reCAPTCHA. Попробуйте позже."
-msgstr "Unable to connect to the reCAPTCHA verification service. Please try again later."
-
-#: .\main\views.py:164
+#: .\main\views.py:140
 msgid "Внутренняя ошибка сервера. Попробуйте позже."
 msgstr "Internal server error. Please try again later."
+
