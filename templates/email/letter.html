@@ -1,48 +1,25 @@
 <!DOCTYPE html>
 <html lang="ru">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      line-height: 1.6;
-    }
-
-    .container {
-      width: 80%;
-      margin: 0 auto;
-      padding: 20px;
-      border: 1px solid #ddd;
-      border-radius: 5px;
-      background-color: #f9f9f9;
-    }
-
-    h1 {
-      color: #333;
-    }
-
-    .contact-details {
-      margin-top: 20px;
-    }
-
-    .contact-details p {
-      margin: 5px 0;
-    }
-  </style>
-  <title>Новое сообщение</title>
+  <title>Новое сообщение — davidkh</title>
 </head>
+<body style="margin: 0; padding: 20px; background-color: #f1f5f9; font-family: Arial, sans-serif; line-height: 1.6; color: #1e293b;">
+  <div style="max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #cbd5e1; border-radius: 12px; background-color: #ffffff;">
+    <h2 style="margin: 0 0 12px; color: #0f172a; font-size: 20px;">
+      Новое сообщение с сайта davidkh
+    </h2>
+    <p style="margin: 0 0 20px; color: #475569; font-size: 14px;">
+      С контактной формы поступило новое обращение:
+    </p>
 
-<body>
-  <div class="container">
-    <h1>Здравствуйте, Администратор (davidkh).</h1>
-    <p>С контактной формы поступило новое сообщение со следующим содержимым:</p>
-    <div class="contact-details">
-      <p><strong>{{ name }} {{ email }}</strong></p>
-      <p>{{ message }}</p>
+    <div style="padding: 16px; border-radius: 8px; background-color: #f8fafc; border: 1px solid #e2e8f0;">
+      <p style="margin: 0 0 8px;"><strong>Отправитель:</strong> {{ name }} (<a href="mailto:{{ email }}" style="color: #6d28d9;">{{ email }}</a>)</p>
+      <p style="margin: 0 0 12px;"><strong>Тема:</strong> {{ subject }}</p>
+      <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 12px 0;">
+      <p style="margin: 0; color: #0f172a;">{{ message|linebreaksbr }}</p>
     </div>
   </div>
 </body>
-
 </html>

@@ -28,15 +28,15 @@ export const stateCtx = $state({
   activeSection: 'about',
 });
 
-export const contactForm = (recaptcha_token = null) => {
+export const contactForm = (captcha = null) => {
   const form = new FormData();
   form.set('name', stateCtx.contactsData.name || '');
   form.set('subject', stateCtx.contactsData.subject || '');
   form.set('message', stateCtx.contactsData.message || '');
   form.set('email', stateCtx.contactsData.email || '');
 
-  if (recaptcha_token) {
-    form.set('recaptcha_token', recaptcha_token);
+  if (captcha) {
+    form.set('captcha', captcha);
   }
 
   return form;

@@ -96,7 +96,7 @@
           stateCtx.formErrors = cleanedErrors;
         }
 
-        let serverErrorMsg = result?.message;
+        let serverErrorMsg = stateCtx.formErrors.captcha || result?.message;
         if (!serverErrorMsg) {
           if (response.status === 403) {
             serverErrorMsg = isRu
