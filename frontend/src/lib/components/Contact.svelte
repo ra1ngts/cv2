@@ -1,82 +1,48 @@
 <script>
   import { stateCtx, contactForm } from '../../store.svelte';
-  import { isEmailValidate, markAsTouched, checkFields, showToast } from '../../utils';
+  import { showToast } from '../../utils';
 
   const ordering = ['name', 'email', 'subject', 'message'];
+  const isFormEmpty = $derived(ordering.every((key) => !stateCtx.contactsData[key]?.trim()));
 
-  markAsTouched();
-
-  async function handleSend() {
-    stateCtx.formErrors = {};
+  async function handleSend(event) {
+    event.preventDefault();
     if (stateCtx.isSubmitting) return;
 
-    stateCtx.isSubmitting = true;
+    stateCtx.formErrors = {};
+    stateCtx.toast.show = false;
 
-    ordering.forEach((key) => (stateCtx.touchedFields[key] = true));
+    const formEl = event.currentTarget;
+    let hasClientErrors = false;
 
-    checkFields();
-
-    if (!stateCtx.contactsData.name) {
-      stateCtx.formErrors['name'] = stateCtx.translation?.contact?.errors?.name;
+    for (const key of ordering) {
+      const inputEl = formEl.elements[key];
+      if (inputEl && !inputEl.checkValidity()) {
+        stateCtx.formErrors[key] = inputEl.validationMessage;
+        hasClientErrors = true;
+      }
     }
 
-    if (!isEmailValidate(stateCtx.contactsData.email)) {
-      stateCtx.formErrors['email'] = stateCtx.translation?.contact?.errors?.email;
-    }
-
-    if (!stateCtx.contactsData.subject) {
-      stateCtx.formErrors['subject'] = stateCtx.translation?.contact?.errors?.subject;
-    }
-
-    if (!stateCtx.contactsData.message) {
-      stateCtx.formErrors['message'] = stateCtx.translation?.contact?.errors?.message;
-    }
-
-    if (Object.keys(stateCtx.formErrors).length > 0) {
-      stateCtx.isSubmitting = false;
+    if (hasClientErrors) {
       return;
     }
 
+    stateCtx.isSubmitting = true;
     const isRu = document.documentElement.lang?.toLowerCase().startsWith('ru');
 
     try {
-      let retry = 0;
-
-      while (typeof window.grecaptcha === 'undefined' || !window.grecaptcha.execute) {
-        await new Promise((r) => setTimeout(r, 100));
-        if (retry++ > 50) {
-          throw new Error(
-            isRu
-              ? 'Не удалось загрузить reCAPTCHA. Проверьте блокировщики рекламы.'
-              : 'Failed to load reCAPTCHA. Check your ad blockers.',
-          );
-        }
+      if (!window.grecaptcha) {
+        throw new Error(
+          isRu ? 'Капча заблокирована. Отключите блокировщик рекламы.' : 'reCAPTCHA blocked. Disable ad blocker.',
+        );
       }
 
-      const token = await new Promise((resolve, reject) => {
-        window.grecaptcha.ready(() => {
-          window.grecaptcha
-            .execute(window.RECAPTCHA_SITE_KEY, { action: 'submit' })
-            .then(resolve)
-            .catch(() =>
-              reject(
-                new Error(
-                  isRu ? 'Ошибка выполнения reCAPTCHA. Обновите страницу.' : 'reCAPTCHA execution error. Refresh page.',
-                ),
-              ),
-            );
-        });
-      });
-
-      if (!token) {
-        throw new Error(isRu ? 'Не получен токен безопасности.' : 'Security token missing.');
-      }
-
-      const request = contactForm(token);
+      await new Promise((resolve) => window.grecaptcha.ready(resolve));
+      const token = await window.grecaptcha.execute(window.RECAPTCHA_SITE_KEY, { action: 'submit' });
 
       const response = await fetch('', {
         method: 'POST',
-        body: request,
+        body: contactForm(token),
         headers: {
           Accept: 'application/json',
           'X-CSRFToken': document.cookie.match(/csrftoken=([^;]+)/)?.[1] ?? '',
@@ -84,8 +50,7 @@
         },
       });
 
-      const contentType = response.headers.get('content-type') || '';
-      const result = contentType.includes('application/json') ? await response.json() : null;
+      const result = await response.json().catch(() => null);
 
       if (!response.ok || result?.status === 'error') {
         if (result?.errors) {
@@ -94,47 +59,43 @@
             cleanedErrors[field] = array[0]?.message;
           }
           stateCtx.formErrors = cleanedErrors;
-        }
 
-        let serverErrorMsg = stateCtx.formErrors.captcha || result?.message;
-        if (!serverErrorMsg) {
-          if (response.status === 403) {
-            serverErrorMsg = isRu
-              ? 'Сессия устарела (CSRF). Обновите страницу.'
-              : 'Session expired (CSRF). Please refresh the page.';
-          } else if (response.status >= 500) {
-            serverErrorMsg = isRu ? 'Ошибка сервера. Попробуйте позже.' : 'Server error. Please try again later.';
-          } else {
-            serverErrorMsg = isRu ? `Ошибка отправки (${response.status})` : `Submission error (${response.status})`;
+          if (Object.keys(cleanedErrors).every((k) => ordering.includes(k))) {
+            return;
           }
         }
 
-        throw new Error(serverErrorMsg);
+        throw new Error(
+          stateCtx.formErrors.captcha ||
+            result?.message ||
+            (isRu
+              ? 'Ошибка отправки. Обновите страницу и попробуйте снова.'
+              : 'Submission failed. Refresh and try again.'),
+        );
       }
 
       stateCtx.contactsData = { name: '', email: '', subject: '', message: '' };
-      ordering.forEach((key) => (stateCtx.touchedFields[key] = false));
-      showToast(result?.message || stateCtx.translation?.contact?.post?.success, 'success');
+      showToast(result?.message, 'success');
     } catch (error) {
-      const message =
+      showToast(
         error.name === 'TypeError'
           ? isRu
-            ? 'Нет соединения с сервером. Проверьте интернет.'
-            : 'No connection to the server. Check your internet.'
-          : error.message;
-
-      showToast(message, 'error');
+            ? 'Нет соединения с сервером.'
+            : 'No connection to the server.'
+          : error.message,
+        'error',
+      );
     } finally {
       stateCtx.isSubmitting = false;
     }
   }
 </script>
 
-<div class="max-w-md space-y-4">
+<form onsubmit={handleSend} novalidate class="max-w-md space-y-4">
   {#each ordering as orderItem}
     {#if stateCtx.form[orderItem]}
       {@const field = stateCtx.form[orderItem]}
-      {@const showError = stateCtx.touchedFields[orderItem] && stateCtx.formErrors[orderItem]}
+      {@const errorMsg = stateCtx.formErrors[orderItem]}
 
       <div class="flex flex-col">
         {#if field.input_type === 'textarea'}
@@ -142,11 +103,13 @@
             id={orderItem}
             name={orderItem}
             bind:value={stateCtx.contactsData[orderItem]}
-            onblur={() => markAsTouched(orderItem)}
-            oninput={() => stateCtx.touchedFields[orderItem] && checkFields()}
-            rows="5"
-            placeholder={showError ? stateCtx.formErrors[orderItem] : field.label}
-            class="block w-full rounded-2xl border p-2.5 shadow-sm transition-all duration-300 outline-none {showError
+            oninput={() => (stateCtx.formErrors[orderItem] = '')}
+            rows={field.rows || 4}
+            placeholder={field.placeholder || field.label}
+            required={field.required}
+            minlength={field.min_length}
+            maxlength={field.max_length}
+            class="block w-full rounded-2xl border p-2.5 shadow-sm transition-all duration-300 outline-none {errorMsg
               ? 'border-red-500 focus:border-red-500 focus:ring-red-200/20'
               : 'border-gray-500 focus:border-cyan-200 focus:ring-cyan-200/10'}"></textarea>
         {:else}
@@ -155,24 +118,31 @@
             id={orderItem}
             name={orderItem}
             bind:value={stateCtx.contactsData[orderItem]}
-            onblur={() => markAsTouched(orderItem)}
-            oninput={() => stateCtx.touchedFields[orderItem] && checkFields()}
-            placeholder={showError ? stateCtx.formErrors[orderItem] : field.label}
+            oninput={() => (stateCtx.formErrors[orderItem] = '')}
+            placeholder={field.placeholder || field.label}
             required={field.required}
-            class="block w-full rounded-2xl border p-2.5 shadow-sm transition-all duration-300 outline-none {showError
+            minlength={field.min_length}
+            maxlength={field.max_length}
+            class="block w-full rounded-2xl border p-2.5 shadow-sm transition-all duration-300 outline-none {errorMsg
               ? 'border-red-500 focus:border-red-500 focus:ring-red-200/20'
               : 'border-gray-500 focus:border-cyan-200 focus:ring-cyan-200/10'}"
           />
+        {/if}
+
+        {#if errorMsg}
+          <span class="mt-1 pl-3 text-sm text-red-400">
+            {errorMsg}
+          </span>
         {/if}
       </div>
     {/if}
   {/each}
 
   <button
-    onclick={handleSend}
-    disabled={stateCtx.isSubmitting}
-    class="w-full rounded-2xl bg-cyan-400 px-4 py-3 font-bold text-cyan-800 shadow-lg shadow-cyan-400/30 transition-colors duration-300 hover:cursor-pointer hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:bg-cyan-400"
+    type="submit"
+    disabled={stateCtx.isSubmitting || isFormEmpty}
+    class="w-full rounded-2xl bg-cyan-400 px-3 py-2 text-sm font-bold text-cyan-800 shadow-lg shadow-cyan-400/30 transition-colors duration-300 hover:cursor-pointer hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:bg-cyan-400"
   >
     {stateCtx.isSubmitting ? stateCtx.translation?.contact?.post?.sending : stateCtx.translation?.contact?.post?.submit}
   </button>
-</div>
+</form>

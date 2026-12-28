@@ -52,10 +52,23 @@ def index(request):
 
                 else:
                     logger.warning('Contact form validation error: %s', form.errors.as_json())
+                    errors_data = form.errors.get_json_data()
+
+                    error_messages = []
+                    for field_name, field_errors in errors_data.items():
+                        field_label = form.fields[field_name].label if field_name in form.fields and form.fields[
+                            field_name].label else ''
+                        for err in field_errors:
+                            if field_label:
+                                error_messages.append(f"{field_label}: {err['message']}")
+                            else:
+                                error_messages.append(err['message'])
+
                     return JsonResponse({
                         'status': 'error',
-                        'message': _('Проверьте правильность заполнения полей.'),
-                        'errors': form.errors.get_json_data()
+                        'message': '\n'.join(error_messages) if error_messages else _(
+                            'Проверьте правильность заполнения полей.'),
+                        'errors': errors_data
                     }, status=400)
 
             form = ContactForm()
@@ -124,6 +137,10 @@ def index(request):
                 'form': {
                     field.name: {
                         'label': str(field.label),
+                        'placeholder': str(field.field.widget.attrs.get('placeholder', field.label)),
+                        'rows': field.field.widget.attrs.get('rows'),
+                        'min_length': getattr(field.field, 'min_length', None),
+                        'max_length': getattr(field.field, 'max_length', None),
                         'required': field.field.required,
                         'input_type': getattr(field.field.widget, 'input_type', 'textarea'),
                         'initial': field.value() or '',

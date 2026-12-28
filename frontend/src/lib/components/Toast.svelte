@@ -12,12 +12,12 @@
   <div
     in:fly={{ y: 50, duration: 300 }}
     out:fade
-    class="fixed bottom-10 left-1/2 z-50 mb-8 flex w-[90vw] max-w-md -translate-x-1/2 items-center justify-between rounded-2xl p-5 shadow-2xl transition-all {toastStyles[
+    class="fixed bottom-10 left-1/2 z-50 mb-8 flex w-[90vw] max-w-md -translate-x-1/2 items-center justify-between gap-2 rounded-2xl p-3 shadow-2xl transition-all {toastStyles[
       stateCtx.toast?.type
     ] || toastStyles.success}"
   >
-    <div class="text-sm font-bold">
-      {stateCtx.toast?.message}
+    <div class="text-base font-bold whitespace-pre-line">
+      {stateCtx.toast.message}
     </div>
 
     <button

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 18:35+0300\n"
+"POT-Creation-Date: 2026-12-28 13:51+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -52,60 +52,56 @@ msgstr "Images"
 msgid "Главная"
 msgstr "Home"
 
-#: .\main\forms.py:17 .\main\models.py:56
+#: .\main\forms.py:18 .\main\forms.py:22 .\main\models.py:56
 msgid "Имя"
 msgstr "Name"
 
-#: .\main\forms.py:21
-msgid "Ваше имя"
-msgstr "Your Name"
-
-#: .\main\forms.py:24 .\main\models.py:99
+#: .\main\forms.py:25 .\main\models.py:99
 msgid "Электронная почта"
 msgstr "Email address"
 
-#: .\main\forms.py:27
+#: .\main\forms.py:28
 msgid "example@example.com"
 msgstr "example@example.com"
 
-#: .\main\forms.py:30
+#: .\main\forms.py:31
 msgid "Тема"
 msgstr "Subject"
 
-#: .\main\forms.py:36
+#: .\main\forms.py:37
 msgid "Сообщение"
 msgstr "Message"
 
-#: .\main\forms.py:40
+#: .\main\forms.py:41
 msgid "Ваше сообщение..."
 msgstr "Your message..."
 
-#: .\main\forms.py:50
+#: .\main\forms.py:51
 msgid "Имя должно содержать минимум 2 символа."
 msgstr "Name must contain at least 2 characters."
 
-#: .\main\forms.py:53
+#: .\main\forms.py:54
 msgid "Имя может содержать только буквы, пробелы, дефис и апостроф."
 msgstr "Name can only contain letters, spaces, hyphens, and apostrophes."
 
-#: .\main\forms.py:63
+#: .\main\forms.py:64
 msgid "Тема слишком короткая."
 msgstr "Subject is too short."
 
-#: .\main\forms.py:70
+#: .\main\forms.py:71
 msgid "Сообщение слишком короткое после очистки от лишних символов."
 msgstr "Message is too short after removing invalid characters."
 
-#: .\main\forms.py:96
+#: .\main\forms.py:97
 msgid "Не удалось выполнить проверку безопасности. Попробуйте ещё раз."
 msgstr "Security check failed. Please try again."
 
-#: .\main\forms.py:106
+#: .\main\forms.py:107
 msgid ""
 "Проверка безопасности не пройдена. Обновите страницу и попробуйте снова."
 msgstr "Security verification failed. Please refresh the page and try again."
 
-#: .\main\forms.py:117
+#: .\main\forms.py:118
 msgid "Сообщение не должно полностью дублировать тему."
 msgstr "The message must not completely duplicate the subject."
 
@@ -437,34 +433,18 @@ msgid "Нет доступных проектов"
 msgstr "No projects found"
 
 #: .\main\translation_dict.py:30
-msgid "Введите ваше имя"
-msgstr "Enter your name"
-
-#: .\main\translation_dict.py:31
-msgid "Введите корректный email"
-msgstr "Enter a valid email address"
-
-#: .\main\translation_dict.py:32
-msgid "Укажите тему"
-msgstr "Please enter a subject"
-
-#: .\main\translation_dict.py:33
-msgid "Введите текст сообщения"
-msgstr "Message is required"
-
-#: .\main\translation_dict.py:36
 msgid "Сообщение успешно отправлено!"
 msgstr "Message sent successfully!"
 
-#: .\main\translation_dict.py:37
+#: .\main\translation_dict.py:31
 msgid "Отправляем..."
 msgstr "Sending..."
 
-#: .\main\translation_dict.py:38
-msgid "Отправить"
-msgstr "Submit"
+#: .\main\translation_dict.py:32
+msgid "Отправить сообщение"
+msgstr "Send message"
 
-#: .\main\translation_dict.py:42
+#: .\main\translation_dict.py:36
 msgid "по настоящее время"
 msgstr "Present"
 
@@ -472,11 +452,11 @@ msgstr "Present"
 msgid "Ваше сообщение успешно отправлено"
 msgstr "Your message has been sent successfully"
 
-#: .\main\views.py:57
+#: .\main\views.py:70
 msgid "Проверьте правильность заполнения полей."
 msgstr "Please check that all fields are filled out correctly."
 
-#: .\main\views.py:140
+#: .\main\views.py:157
 msgid "Внутренняя ошибка сервера. Попробуйте позже."
 msgstr "Internal server error. Please try again later."
 

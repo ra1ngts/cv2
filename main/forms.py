@@ -2,6 +2,7 @@ import logging
 import re
 
 import requests
+from decouple import config
 from django import forms
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -18,7 +19,7 @@ class ContactForm(forms.Form):
         min_length=2,
         max_length=150,
         required=True,
-        widget=forms.TextInput(attrs={'placeholder': _('Ваше имя')}),
+        widget=forms.TextInput(attrs={'placeholder': _('Имя')}),
     )
     email = forms.EmailField(
         label=_('Электронная почта'),
@@ -37,7 +38,7 @@ class ContactForm(forms.Form):
         min_length=10,
         max_length=3000,
         required=True,
-        widget=forms.Textarea(attrs={'placeholder': _('Ваше сообщение...'), 'rows': 5}),
+        widget=forms.Textarea(attrs={'placeholder': _('Ваше сообщение...'), 'rows': 4}),
     )
     captcha = forms.CharField(
         required=True,
@@ -80,7 +81,7 @@ class ContactForm(forms.Form):
 
         try:
             response = requests.post(
-                'https://www.google.com/recaptcha/api/siteverify',
+                config('RECAPTCHA_URL'),
                 data={
                     'secret': secret_key,
                     'response': value,
