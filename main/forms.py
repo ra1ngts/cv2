@@ -72,24 +72,26 @@ class ContactForm(forms.Form):
             )
         return cleaned
 
+    @staticmethod
+    def verify_recaptcha(token):
+        response = requests.post(
+            config('RECAPTCHA_URL'),
+            data={
+                'secret': settings.RECAPTCHA_PRIVATE_KEY,
+                'response': token,
+            },
+            timeout=5,
+        )
+        response.raise_for_status()
+        return response.json()
+
     def clean_captcha(self):
         value = self.cleaned_data['captcha']
-        secret_key = settings.RECAPTCHA_PRIVATE_KEY
-
-        if settings.DEBUG and not secret_key:
+        if settings.DEBUG and not settings.RECAPTCHA_PRIVATE_KEY:
             return value
 
         try:
-            response = requests.post(
-                config('RECAPTCHA_URL'),
-                data={
-                    'secret': secret_key,
-                    'response': value,
-                },
-                timeout=5,
-            )
-            response.raise_for_status()
-            result = response.json()
+            result = self.verify_recaptcha(value)
 
         except requests.RequestException as e:
             logger.exception('reCAPTCHA request failed: %s', e)
