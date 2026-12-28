@@ -7,7 +7,7 @@
 
   async function handleSend(event) {
     event.preventDefault();
-    if (stateCtx.isSubmitting) return;
+    if (stateCtx.isSubmitting || isFormEmpty) return;
 
     stateCtx.formErrors = {};
     stateCtx.toast.show = false;
@@ -32,9 +32,11 @@
 
     try {
       if (!window.grecaptcha) {
-        throw new Error(
+        showToast(
           isRu ? 'Капча заблокирована. Отключите блокировщик рекламы.' : 'reCAPTCHA blocked. Disable ad blocker.',
+          'error',
         );
+        return;
       }
 
       await new Promise((resolve) => window.grecaptcha.ready(resolve));
@@ -52,37 +54,37 @@
 
       const result = await response.json().catch(() => null);
 
-      if (!response.ok || result?.status === 'error') {
-        if (result?.errors) {
-          const cleanedErrors = {};
-          for (const [field, array] of Object.entries(result.errors)) {
-            cleanedErrors[field] = array[0]?.message;
-          }
-          stateCtx.formErrors = cleanedErrors;
-
-          if (Object.keys(cleanedErrors).every((k) => ordering.includes(k))) {
-            return;
-          }
+      if (response.status === 400 && result?.errors) {
+        const cleanedErrors = {};
+        for (const [field, array] of Object.entries(result.errors)) {
+          cleanedErrors[field] = array[0]?.message;
         }
+        stateCtx.formErrors = cleanedErrors;
 
-        throw new Error(
-          stateCtx.formErrors.captcha ||
-            result?.message ||
+        if (cleanedErrors.captcha) {
+          showToast(cleanedErrors.captcha, 'error');
+        }
+        return;
+      }
+
+      if (!response.ok || result?.status === 'error') {
+        showToast(
+          result?.message ||
             (isRu
-              ? 'Ошибка отправки. Обновите страницу и попробуйте снова.'
-              : 'Submission failed. Refresh and try again.'),
+              ? 'Не удалось отправить сообщение. Попробуйте позже.'
+              : 'Failed to send message. Please try again later.'),
+          'error',
         );
+        return;
       }
 
       stateCtx.contactsData = { name: '', email: '', subject: '', message: '' };
       showToast(result?.message, 'success');
-    } catch (error) {
+    } catch {
       showToast(
-        error.name === 'TypeError'
-          ? isRu
-            ? 'Нет соединения с сервером.'
-            : 'No connection to the server.'
-          : error.message,
+        isRu
+          ? 'Не удалось отправить сообщение. Проверьте подключение к интернету.'
+          : 'Failed to send message. Check your internet connection.',
         'error',
       );
     } finally {
