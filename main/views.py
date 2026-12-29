@@ -73,27 +73,32 @@ def index(request):
 
             form = ContactForm()
 
-            skills = Skill.objects.filter(is_published=True).select_related('category', 'image').order_by('order_by')
+            categories_qs = SkillCategory.published.prefetch_related(
+                Prefetch(
+                    'skills',
+                    queryset=Skill.published.select_related('category', 'image'),
+                    to_attr='published_skills'
+                )
+            )
+            categories = []
             certificates = []
-            frontendSkills = []
-            backendSkills = []
+            frontend_skills = []
+            backend_skills = []
             tools = []
 
-            for skill in skills:
-                encoded = skill.to_dict()
+            for category in categories_qs:
+                cat_dict = category.to_dict()
+                categories.append(cat_dict)
 
-                match skill.category.name:
+                match category.name:
                     case 'Certificate':
-                        certificates.append(encoded)
-
+                        certificates.extend(cat_dict['skills'])
                     case 'Frontend':
-                        frontendSkills.append(encoded)
-
+                        frontend_skills.extend(cat_dict['skills'])
                     case 'Backend':
-                        backendSkills.append(encoded)
-
+                        backend_skills.extend(cat_dict['skills'])
                     case 'Tools':
-                        tools.append(encoded)
+                        tools.extend(cat_dict['skills'])
 
             cache_key = f'translations_{lang}'
 
@@ -109,30 +114,33 @@ def index(request):
                 'status': 'success',
                 'translation': current_dict,
                 'profile': profile.to_dict(),
-                'categories': [
-                    item.to_dict() for item in SkillCategory.objects.filter(is_published=True).prefetch_related(
-                        Prefetch('skills', queryset=Skill.objects.filter(is_published=True).select_related(
-                            'category',
-                            'image'))
-                    )
-                ],
+                'categories': categories,
                 'certificates': certificates,
-                'frontendSkills': frontendSkills,
-                'backendSkills': backendSkills,
+                'frontend_skills': frontend_skills,
+                'backend_skills': backend_skills,
                 'tools': tools,
                 'experience': [
-                    item.to_dict() for item in Experience.objects.filter(is_published=True).prefetch_related(
-                        Prefetch('skills', queryset=Skill.objects.select_related('category', 'image')))
+                    item.to_dict() for item in Experience.published.prefetch_related(
+                        Prefetch(
+                            'skills',
+                            queryset=Skill.published.select_related('category', 'image'),
+                            to_attr='published_skills'
+                        )
+                    )
                 ],
                 'projects': [
-                    item.to_dict() for item in Project.objects.filter(is_published=True).prefetch_related(
-                        Prefetch('technologies', queryset=Skill.objects.select_related(
-                            'category',
-                            'image')),
+                    item.to_dict() for item in Project.published.prefetch_related(
                         Prefetch(
-                            'images', queryset=ProjectImage.objects.filter(is_published=True).select_related('image'),
+                            'technologies',
+                            queryset=Skill.published.select_related('category', 'image'),
+                            to_attr='published_techs'
+                        ),
+                        Prefetch(
+                            'images',
+                            queryset=ProjectImage.published.select_related('image'),
+                            to_attr='published_images'
                         )
-                    ).order_by('order_by')
+                    )
                 ],
                 'form': {
                     field.name: {

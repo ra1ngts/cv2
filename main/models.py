@@ -1,10 +1,24 @@
-from django.core.validators import RegexValidator
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from filer.fields.image import FilerImageField
 
 from main.utils import get_thumb
+from main.validators import phone_validator
+
+
+class PublishedManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(is_published=True)
+
+
+class SkillPublishedManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(
+            is_published=True,
+            category__is_published=True
+        )
 
 
 class Basic(models.Model):
@@ -23,30 +37,29 @@ class Basic(models.Model):
 
 class BaseModelPublished(models.Model):
     is_published = models.BooleanField(
-        verbose_name=_('Опубликовано'),
-        default=True
+        default=True,
+        verbose_name=_('Опубликовано')
     )
+
+    objects = models.Manager()
+    published = PublishedManager()
 
     class Meta:
         abstract = True
+        default_manager_name = 'objects'
 
 
 class BaseModelOrderby(models.Model):
     order_by = models.FloatField(
         help_text=_(
-            'Используйте дробные числа (например, 1.2), чтобы вставить запись между целыми числами без переименования остальных'),
+            'Используйте дробные числа (например, 1.2), чтобы вставить запись между целыми числами без переименования остальных'
+        ),
         verbose_name=_('Порядок'),
         default=1.0
     )
 
     class Meta:
         abstract = True
-
-
-phone_validator = RegexValidator(
-    regex=r'^\+?1?\d{9,15}$',
-    message=_('Номер телефона должен быть в формате: "+79991234567". От 9 до 15 цифр.')
-)
 
 
 class Profile(Basic):
@@ -144,8 +157,15 @@ class Profile(Basic):
 
     @classmethod
     def get_profile_data(cls):
-        obj, created = cls.objects.get_or_create(pk=1)
-        return obj
+        profile = cls.objects.first()
+        if profile:
+            return profile
+        return cls.objects.create(name='Мой профиль')
+
+    def clean(self):
+        super().clean()
+        if not self.pk and Profile.objects.exists():
+            raise ValidationError(_('Профиль уже существует. Отредактируйте текущую запись.'))
 
     def to_dict(self):
         return {
@@ -173,6 +193,7 @@ class SkillCategory(Basic, BaseModelPublished, BaseModelOrderby):
     name = models.CharField(
         null=True,
         blank=True,
+        unique=True,
         max_length=255,
         help_text=_('Введите категорию навыка'),
         verbose_name=_('Категория навыка')
@@ -182,13 +203,20 @@ class SkillCategory(Basic, BaseModelPublished, BaseModelOrderby):
         return self.name or f'Категория #{self.id}'
 
     def to_dict(self):
+        skills = (
+            self.published_skills
+            if hasattr(self, 'published_skills')
+            else self.skills.filter(is_published=True)
+        )
+
         return {
             'id': self.id,
             'name': self.name,
-            'skills': [item.to_dict() for item in self.skills.all()]
+            'skills': [item.to_dict() for item in skills]
         }
 
     class Meta:
+        ordering = ['order_by']
         verbose_name = _('Категория навыков')
         verbose_name_plural = _('Категория навыков')
 
@@ -204,6 +232,7 @@ class Skill(Basic, BaseModelPublished, BaseModelOrderby):
     name = models.CharField(
         null=True,
         blank=True,
+        unique=True,
         max_length=120,
         help_text=_('Введите название навыка'),
         verbose_name=_('Название навыка')
@@ -222,6 +251,8 @@ class Skill(Basic, BaseModelPublished, BaseModelOrderby):
         help_text=_('Введите ссылку на сертификат'),
         verbose_name=_('Ссылка на сертификат')
     )
+
+    published = SkillPublishedManager()
 
     def __str__(self):
         category_name = self.category.name if self.category_id else ''
@@ -243,6 +274,7 @@ class Skill(Basic, BaseModelPublished, BaseModelOrderby):
         }
 
     class Meta:
+        ordering = ['order_by']
         verbose_name = _('Навык')
         verbose_name_plural = _('Навыки')
 
@@ -299,17 +331,34 @@ class Experience(Basic, BaseModelPublished, BaseModelOrderby):
         return f'{self.company or "Без компании"}: {self.position or f"Опыт #{self.id}"}'
 
     def to_dict(self):
+        skills = (
+            self.published_skills
+            if hasattr(self, 'published_skills')
+            else self.skills.filter(is_published=True, category__is_published=True)
+        )
+
         return {
             'id': self.id,
-            'skills': [item.to_dict() for item in self.skills.all()],
+            'skills': [item.to_dict() for item in skills],
             'company': self.company,
             'company_url': self.company_url,
             'position': self.position,
-            'start_date': self.start_date.strftime('%Y-%m-%d'),
+            'start_date': self.start_date.strftime('%Y-%m-%d') if self.start_date else None,
             'end_date': self.end_date.strftime('%Y-%m-%d') if self.end_date else None,
             'is_current': self.is_current,
             'achievements': self.achievements,
         }
+
+    def clean(self):
+        super().clean()
+        if self.end_date and self.start_date and self.end_date < self.start_date:
+            raise ValidationError({
+                'end_date': _('Дата окончания не может быть раньше даты начала работы.')
+            })
+        if self.is_current and self.end_date:
+            raise ValidationError({
+                'end_date': _('Уберите дату окончания, если вы всё ещё работаете в этой компании.')
+            })
 
     class Meta:
         ordering = ['-start_date']
@@ -357,18 +406,29 @@ class Project(Basic, BaseModelPublished, BaseModelOrderby):
         return self.title or f'Project {self.id}'
 
     def to_dict(self):
+        images = (
+            self.published_images
+            if hasattr(self, 'published_images')
+            else self.images.filter(is_published=True)
+        )
+        techs = (
+            self.published_techs
+            if hasattr(self, 'published_techs')
+            else self.technologies.filter(is_published=True, category__is_published=True)
+        )
+
         return {
             'id': self.id,
             'title': self.title,
             'description': self.description,
-            'images': [get_thumb(img.image, size=(1600, 0)) for img in self.images.all() if img.image],
+            'images': [get_thumb(img.image, size=(1600, 0)) for img in images if img.image],
             'technologies': [
                 {
                     'category': {'name': value.category.name if value.category_id else None},
                     'name': value.name,
                     'image': value.image.url if value.image else None,
                 }
-                for value in self.technologies.all()
+                for value in techs
             ],
             'github_url': self.github_url,
             'live_demo_url': self.live_demo_url,

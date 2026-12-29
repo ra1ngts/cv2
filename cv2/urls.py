@@ -18,12 +18,9 @@ from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path, include, re_path
-from django.views.static import serve
-from django.views.decorators.cache import cache_control
+from django.urls import path, include
 
 from main import urls as main_urls
-
 
 urlpatterns = []
 urlpatterns += i18n_patterns(
@@ -37,8 +34,10 @@ if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
     try:
         import debug_toolbar
+
         urlpatterns += [
             path('__debug__/', include(debug_toolbar.urls)),
         ]
+
     except ImportError:
         pass

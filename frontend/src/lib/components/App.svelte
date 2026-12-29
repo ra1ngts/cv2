@@ -11,7 +11,6 @@
 
   const getCtx = async () => {
     stateCtx.loading = true;
-
     const isRu = document.documentElement.lang?.toLowerCase().startsWith('ru');
 
     try {
@@ -19,12 +18,10 @@
         method: 'GET',
         headers: {
           Accept: 'application/json',
-          'X-Requested-With': 'XMLHttpRequest',
         },
       });
 
-      const contentType = response.headers.get('content-type') || '';
-      const data = contentType.includes('application/json') ? await response.json() : null;
+      const data = await response.json().catch(() => null);
 
       if (!response.ok || data?.status !== 'success') {
         const errorMsg =
@@ -43,8 +40,8 @@
       stateCtx.profile = data.profile;
       stateCtx.categories = data.categories;
       stateCtx.certificates = data.certificates;
-      stateCtx.backendSkills = data.backendSkills;
-      stateCtx.frontendSkills = data.frontendSkills;
+      stateCtx.backendSkills = data.backend_skills;
+      stateCtx.frontendSkills = data.frontend_skills;
       stateCtx.tools = data.tools;
       stateCtx.experience = data.experience;
       stateCtx.projects = data.projects;
