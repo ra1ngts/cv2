@@ -14,8 +14,22 @@ from .models import (
 )
 
 
+class TranslatedTabbedModelAdmin(TabbedModelAdmin, TranslationAdmin):
+    group_fieldsets = True
+
+    class Media:
+        js = (
+            'modeltranslation/js/tabbed_translation_fields.js',
+        )
+        css = {
+            'screen': (
+                'modeltranslation/css/tabbed_translation_fields.css',
+            ),
+        }
+
+
 @admin.register(Profile)
-class ProfileAdmin(TabbedModelAdmin, TranslationAdmin):
+class ProfileAdmin(TranslatedTabbedModelAdmin):
     list_display = (
         'id',
         'name',
@@ -62,18 +76,6 @@ class ProfileAdmin(TabbedModelAdmin, TranslationAdmin):
         (_('Контактные данные'), tab_contacts),
     ]
 
-    group_fieldsets = True
-
-    class Media:
-        js = (
-            'https://googleapis.com',
-            'https://googleapis.com',
-            'modeltranslation/js/tabbed_translation_fields.js',
-        )
-        css = {
-            'screen': ('modeltranslation/css/tabbed_translation_fields.css',),
-        }
-
 
 @admin.register(SkillCategory)
 class SkillCategoryAdmin(admin.ModelAdmin):
@@ -87,9 +89,6 @@ class SkillCategoryAdmin(admin.ModelAdmin):
     list_display_links = (
         'id',
         'name'
-    )
-    list_filter = (
-        'name',
     )
     ordering = ('order_by',)
 
@@ -108,15 +107,13 @@ class SkillAdmin(admin.ModelAdmin):
         'id',
         'category'
     )
-    list_filter = (
-        'category',
-        'name'
-    )
+    list_filter = ('category',)
+    search_fields = ('name',)
     ordering = ('order_by',)
 
 
 @admin.register(Experience)
-class ExperienceAdmin(TabbedModelAdmin, TranslationAdmin):
+class ExperienceAdmin(TranslatedTabbedModelAdmin):
     list_display = (
         'id',
         'order_by',
@@ -130,8 +127,10 @@ class ExperienceAdmin(TabbedModelAdmin, TranslationAdmin):
         'id',
         'company'
     )
-    list_filter = (
+    list_filter = ('is_current',)
+    search_fields = (
         'company',
+        'position'
     )
     ordering = ('order_by',)
     filter_horizontal = ('skills',)
@@ -164,18 +163,6 @@ class ExperienceAdmin(TabbedModelAdmin, TranslationAdmin):
         (_('Технологический стек'), tab_skills),
     ]
 
-    group_fieldsets = True
-
-    class Media:
-        js = (
-            'https://googleapis.com',
-            'https://googleapis.com',
-            'modeltranslation/js/tabbed_translation_fields.js',
-        )
-        css = {
-            'screen': ('modeltranslation/css/tabbed_translation_fields.css',),
-        }
-
 
 class ProjectImageInline(admin.StackedInline):
     model = ProjectImage
@@ -183,7 +170,7 @@ class ProjectImageInline(admin.StackedInline):
 
 
 @admin.register(Project)
-class ProjectAdmin(TabbedModelAdmin, TranslationAdmin):
+class ProjectAdmin(TranslatedTabbedModelAdmin):
     inlines = [ProjectImageInline]
 
     list_display = (
@@ -196,10 +183,8 @@ class ProjectAdmin(TabbedModelAdmin, TranslationAdmin):
         'id',
         'title'
     )
-    list_filter = (
-        'title',
-        'is_published'
-    )
+    list_filter = ('is_published',)
+    search_fields = ('title',)
     ordering = ('order_by',)
     filter_horizontal = ('technologies',)
 
@@ -225,15 +210,3 @@ class ProjectAdmin(TabbedModelAdmin, TranslationAdmin):
         (_('Настройки'), tab_main),
         (_('Изображения'), tab_image),
     ]
-
-    group_fieldsets = True
-
-    class Media:
-        js = (
-            'https://googleapis.com',
-            'https://googleapis.com',
-            'modeltranslation/js/tabbed_translation_fields.js',
-        )
-        css = {
-            'screen': ('modeltranslation/css/tabbed_translation_fields.css',),
-        }
