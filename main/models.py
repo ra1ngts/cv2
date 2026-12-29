@@ -51,11 +51,11 @@ class BaseModelPublished(models.Model):
 
 class BaseModelOrderby(models.Model):
     order_by = models.FloatField(
+        default=1.0,
         help_text=_(
             'Используйте дробные числа (например, 1.2), чтобы вставить запись между целыми числами без переименования остальных'
         ),
-        verbose_name=_('Порядок'),
-        default=1.0
+        verbose_name=_('Порядок')
     )
 
     class Meta:
