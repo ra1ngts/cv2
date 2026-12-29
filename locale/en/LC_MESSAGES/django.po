@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 09:59+0300\n"
+"POT-Creation-Date: 2026-12-29 10:25+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -113,7 +113,7 @@ msgstr "Updated"
 msgid "Опубликовано"
 msgstr "Published"
 
-#: .\main\models.py:55
+#: .\main\models.py:56
 msgid ""
 "Используйте дробные числа (например, 1.2), чтобы вставить запись между "
 "целыми числами без переименования остальных"
@@ -121,7 +121,7 @@ msgstr ""
 "Use decimal numbers (e.g., 1.2) to insert an entry between integers without "
 "renumbering the others"
 
-#: .\main\models.py:57
+#: .\main\models.py:58
 msgid "Порядок"
 msgstr "Order"
 
@@ -141,7 +141,7 @@ msgstr "Last name"
 msgid "Загрузите изображение"
 msgstr "Upload image"
 
-#: .\main\models.py:83 .\main\models.py:437
+#: .\main\models.py:83 .\main\models.py:453
 msgid "Изображение"
 msgstr "Image"
 
@@ -157,7 +157,7 @@ msgstr "Job title"
 msgid "Введите информацию о себе"
 msgstr "Enter your bio"
 
-#: .\main\models.py:96 .\main\models.py:373
+#: .\main\models.py:96 .\main\models.py:381
 msgid "Описание"
 msgstr "Description"
 
@@ -201,7 +201,7 @@ msgstr "LinkedIn"
 msgid "Введите ссылку на профиль GitHub"
 msgstr "Enter GitHub profile link"
 
-#: .\main\models.py:140 .\main\models.py:387
+#: .\main\models.py:140 .\main\models.py:395
 msgid "GitHub"
 msgstr "GitHub"
 
@@ -225,163 +225,163 @@ msgstr "Personal Information"
 msgid "Введите категорию навыка"
 msgstr "Enter skill category"
 
-#: .\main\models.py:199 .\main\models.py:226
+#: .\main\models.py:199 .\main\models.py:230
 msgid "Категория навыка"
 msgstr "Skill category"
 
-#: .\main\models.py:216 .\main\models.py:217
+#: .\main\models.py:220 .\main\models.py:221
 msgid "Категория навыков"
 msgstr "Skill categories"
 
-#: .\main\models.py:225
+#: .\main\models.py:229
 msgid "Выберите категорию навыка"
 msgstr "Select skill category"
 
-#: .\main\models.py:233
+#: .\main\models.py:237
 msgid "Введите название навыка"
 msgstr "Enter skill name"
 
-#: .\main\models.py:234
+#: .\main\models.py:238
 msgid "Название навыка"
 msgstr "Skill name"
 
-#: .\main\models.py:240
+#: .\main\models.py:244
 msgid "Загрузите иконку навыка"
 msgstr "Upload skill icon"
 
-#: .\main\models.py:241
+#: .\main\models.py:245
 msgid "Иконка навыка"
 msgstr "Skill icon"
 
-#: .\main\models.py:247
+#: .\main\models.py:251
 msgid "Введите ссылку на сертификат"
 msgstr "Enter certificate link"
 
-#: .\main\models.py:248
+#: .\main\models.py:252
 msgid "Ссылка на сертификат"
 msgstr "Certificate link"
 
-#: .\main\models.py:274
+#: .\main\models.py:278
 msgid "Навык"
 msgstr "Skill"
 
-#: .\main\models.py:275
+#: .\main\models.py:279
 msgid "Навыки"
 msgstr "Skills"
 
-#: .\main\models.py:284
+#: .\main\models.py:288
 msgid "Использованные навыки"
 msgstr "Skills used"
 
-#: .\main\models.py:285
+#: .\main\models.py:289
 msgid "Выберите конкретные навыки, которые вы применяли"
 msgstr "Select the specific skills you applied"
 
-#: .\main\models.py:291
+#: .\main\models.py:295
 msgid "Введите название компании"
 msgstr "Enter company name"
 
-#: .\main\models.py:292
+#: .\main\models.py:296
 msgid "Название компании"
 msgstr "Company name"
 
-#: .\main\models.py:298
+#: .\main\models.py:302
 msgid "Введите ссылку на сайт компании"
 msgstr "Enter company website link"
 
-#: .\main\models.py:299
+#: .\main\models.py:303
 msgid "Ссылка на сайт компании"
 msgstr "Company website link"
 
-#: .\main\models.py:305
+#: .\main\models.py:309
 msgid "Введите название своей позиции"
 msgstr "Enter your job title"
 
-#: .\main\models.py:306
+#: .\main\models.py:310
 msgid "Название позиции"
 msgstr "Job title"
 
-#: .\main\models.py:308
+#: .\main\models.py:312
 msgid "Дата начала работы в компании"
 msgstr "Start date"
 
-#: .\main\models.py:312
+#: .\main\models.py:316
 msgid "Дата окончания работы в компании"
 msgstr "End date"
 
-#: .\main\models.py:316
+#: .\main\models.py:320
 msgid "Работаете ли в компании в настоящее время?"
 msgstr "Do you currently work here?"
 
-#: .\main\models.py:317
+#: .\main\models.py:321
 msgid "Работа в настоящее время"
 msgstr "Currently working here"
 
-#: .\main\models.py:322
+#: .\main\models.py:326
 msgid "Введите свои достижения в компании"
 msgstr "Enter your achievements at the company"
 
-#: .\main\models.py:323
+#: .\main\models.py:327
 msgid "Достижения в компании"
 msgstr "Key achievements"
 
-#: .\main\models.py:348
+#: .\main\models.py:356
 msgid "Дата окончания не может быть раньше даты начала работы."
 msgstr "The end date cannot be earlier than the start date."
 
-#: .\main\models.py:352
+#: .\main\models.py:360
 msgid "Уберите дату окончания, если вы всё ещё работаете в этой компании."
 msgstr "Remove the end date if you still work at this company."
 
-#: .\main\models.py:357 .\main\models.py:358
+#: .\main\models.py:365 .\main\models.py:366
 msgid "Опыт"
 msgstr "Experience"
 
-#: .\main\models.py:366
+#: .\main\models.py:374
 msgid "Введите название проекта"
 msgstr "Enter project name"
 
-#: .\main\models.py:367
+#: .\main\models.py:375
 msgid "Название проекта"
 msgstr "Project name"
 
-#: .\main\models.py:372
+#: .\main\models.py:380
 msgid "Введите описание проекта"
 msgstr "Enter project description"
 
-#: .\main\models.py:379
+#: .\main\models.py:387
 msgid "Выбор навыка или технологии"
 msgstr "Select skill or technology"
 
-#: .\main\models.py:380
+#: .\main\models.py:388
 msgid "Навык или технология"
 msgstr "Skill or technology"
 
-#: .\main\models.py:386
+#: .\main\models.py:394
 msgid "Введите ссылку на GitHub"
 msgstr "Enter GitHub link"
 
-#: .\main\models.py:393
+#: .\main\models.py:401
 msgid "Введите ссылку на Live Demo"
 msgstr "Enter Live Demo link"
 
-#: .\main\models.py:394
+#: .\main\models.py:402
 msgid "Ссылка на Live Demo"
 msgstr "Live Demo link"
 
-#: .\main\models.py:423
+#: .\main\models.py:439
 msgid "Проект"
 msgstr "Project"
 
-#: .\main\models.py:424
+#: .\main\models.py:440
 msgid "Проекты"
 msgstr "Projects"
 
-#: .\main\models.py:446
+#: .\main\models.py:462
 msgid "Фотография"
 msgstr "Photo"
 
-#: .\main\models.py:447
+#: .\main\models.py:463
 msgid "Галерея проекта"
 msgstr "Project gallery"
 
