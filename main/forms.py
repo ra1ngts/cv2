@@ -25,13 +25,14 @@ class ContactForm(forms.Form):
         label=_('Электронная почта'),
         max_length=254,
         required=True,
-        widget=EmailInput(attrs={'placeholder': _('example@example.com')}),
+        widget=EmailInput(attrs={'placeholder': 'example@example.com'}),
     )
     subject = forms.CharField(
         label=_('Тема'),
         min_length=3,
         max_length=200,
-        required=True
+        required=True,
+        widget=forms.TextInput(attrs={'placeholder': _('Тема')}),
     )
     message = forms.CharField(
         label=_('Сообщение'),
