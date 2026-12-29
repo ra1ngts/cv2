@@ -143,7 +143,7 @@
   <button
     type="submit"
     disabled={stateCtx.isSubmitting || isFormEmpty}
-    class="w-full rounded-2xl bg-cyan-400 px-3 py-2 text-sm font-bold text-cyan-800 shadow-lg shadow-cyan-400/30 transition-colors duration-300 hover:cursor-pointer hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:bg-cyan-400"
+    class="w-full rounded-2xl bg-cyan-400 px-4 py-3 text-base font-bold text-cyan-800 shadow-lg shadow-cyan-400/30 transition-colors duration-300 hover:cursor-pointer hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:bg-cyan-400"
   >
     {stateCtx.isSubmitting ? stateCtx.translation?.contact?.post?.sending : stateCtx.translation?.contact?.post?.submit}
   </button>
