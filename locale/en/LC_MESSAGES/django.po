@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 13:51+0300\n"
+"POT-Creation-Date: 2026-12-29 08:24+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -60,48 +60,44 @@ msgstr "Name"
 msgid "Электронная почта"
 msgstr "Email address"
 
-#: .\main\forms.py:28
-msgid "example@example.com"
-msgstr "example@example.com"
-
-#: .\main\forms.py:31
+#: .\main\forms.py:31 .\main\forms.py:35
 msgid "Тема"
 msgstr "Subject"
 
-#: .\main\forms.py:37
+#: .\main\forms.py:38
 msgid "Сообщение"
 msgstr "Message"
 
-#: .\main\forms.py:41
+#: .\main\forms.py:42
 msgid "Ваше сообщение..."
 msgstr "Your message..."
 
-#: .\main\forms.py:51
+#: .\main\forms.py:52
 msgid "Имя должно содержать минимум 2 символа."
 msgstr "Name must contain at least 2 characters."
 
-#: .\main\forms.py:54
+#: .\main\forms.py:55
 msgid "Имя может содержать только буквы, пробелы, дефис и апостроф."
 msgstr "Name can only contain letters, spaces, hyphens, and apostrophes."
 
-#: .\main\forms.py:64
+#: .\main\forms.py:65
 msgid "Тема слишком короткая."
 msgstr "Subject is too short."
 
-#: .\main\forms.py:71
+#: .\main\forms.py:72
 msgid "Сообщение слишком короткое после очистки от лишних символов."
 msgstr "Message is too short after removing invalid characters."
 
-#: .\main\forms.py:97
+#: .\main\forms.py:100
 msgid "Не удалось выполнить проверку безопасности. Попробуйте ещё раз."
 msgstr "Security check failed. Please try again."
 
-#: .\main\forms.py:107
+#: .\main\forms.py:110
 msgid ""
 "Проверка безопасности не пройдена. Обновите страницу и попробуйте снова."
 msgstr "Security verification failed. Please refresh the page and try again."
 
-#: .\main\forms.py:118
+#: .\main\forms.py:121
 msgid "Сообщение не должно полностью дублировать тему."
 msgstr "The message must not completely duplicate the subject."
 
@@ -459,4 +455,3 @@ msgstr "Please check that all fields are filled out correctly."
 #: .\main\views.py:157
 msgid "Внутренняя ошибка сервера. Попробуйте позже."
 msgstr "Internal server error. Please try again later."
-
