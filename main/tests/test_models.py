@@ -1,8 +1,11 @@
 import pytest
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Prefetch
+from filer.models import Image
 
 from main.models import Profile, SkillCategory, Skill
+from main.tests.utils import make_fake_get_thumb
 from main.validators import phone_validator
 
 
@@ -175,9 +178,9 @@ def test_skill_objects_manager():
 def test_skill_str():
     programming = SkillCategory.objects.create(name='Programming')
 
-    skill = Skill.objects.create(name='Python', category=programming, is_published=True)
+    python = Skill.objects.create(name='Python', category=programming, is_published=True)
 
-    assert str(skill) == 'Programming: Python'
+    assert str(python) == 'Programming: Python'
 
 
 @pytest.mark.django_db
@@ -193,6 +196,134 @@ def test_skill_without_name():
 def test_skill_without_category_name():
     programming = SkillCategory.objects.create(name=None)
 
-    skill = Skill.objects.create(name='Python', category=programming, is_published=True)
+    python = Skill.objects.create(name='Python', category=programming, is_published=True)
 
-    assert str(skill) == "Без категории: Python"
+    assert str(python) == "Без категории: Python"
+
+
+@pytest.mark.django_db
+def test_skill_without_image():
+    programming = SkillCategory.objects.create(name='Programming')
+
+    python = Skill.objects.create(name='Python', category=programming, image=None, is_published=True)
+
+    data = python.to_dict()
+
+    assert data['id'] == python.id
+    assert data['category']['name'] == 'Programming'
+    assert data['name'] == python.name
+    assert data['image'] is None
+    assert data['skill_url'] is None
+
+
+@pytest.mark.django_db
+def test_skill_image(monkeypatch):
+    params = {}
+    programming = SkillCategory.objects.create(name='Programming')
+    image = Image.objects.create(original_filename='test.jpg', file='test.jpg')
+    python = Skill.objects.create(name='Python', category=programming, image=image, is_published=True)
+
+    monkeypatch.setattr('main.models.get_thumb', make_fake_get_thumb(params))
+
+    data = python.to_dict()
+
+    assert data['image'] == 'fake_thumbnail'
+    assert params['args'][0] == image
+    assert params['kwargs'] == {
+        'size': (150, 150),
+        'crop': True
+    }
+
+
+@pytest.mark.django_db
+def test_skill_is_cert_image(monkeypatch):
+    params = {}
+    certificate = SkillCategory.objects.create(name='Certificate')
+    image = Image.objects.create(original_filename='test.jpg', file='test.jpg')
+    python = Skill.objects.create(name='Python', category=certificate, image=image, is_published=True)
+
+    monkeypatch.setattr('main.models.get_thumb', make_fake_get_thumb(params))
+
+    data = python.to_dict()
+
+    assert data['image'] == 'fake_thumbnail'
+    assert params['args'][0] == image
+    assert params['kwargs'] == {
+        'size': (1100, 0),
+        'crop': False
+    }
+
+
+# SkillCategory tests
+@pytest.mark.django_db
+def test_skill_category_to_dict_without_skills():
+    programming = SkillCategory.objects.create(name='Programming')
+
+    data = programming.to_dict()
+
+    assert data['id'] == programming.id
+    assert data['name'] == 'Programming'
+    assert data['skills'] == []
+
+
+@pytest.mark.django_db
+def test_skill_category_to_dict_with_skills():
+    programming = SkillCategory.objects.create(name='Programming')
+
+    python = Skill.objects.create(name='Python', category=programming, is_published=True)
+    js = Skill.objects.create(name='JavaScript', category=programming, is_published=True)
+
+    data = programming.to_dict()
+
+    assert len(data['skills']) == 2
+    assert data['skills'][0] == {
+        'id': python.id,
+        'name': 'Python',
+        'category': {'name': 'Programming'},
+        'image': None,
+        'skill_url': None,
+    }
+    assert data['skills'][1] == {
+        'id': js.id,
+        'name': 'JavaScript',
+        'category': {'name': 'Programming'},
+        'image': None,
+        'skill_url': None,
+    }
+
+
+@pytest.mark.django_db
+def test_skill_category_to_dict_with_skills_unpublished():
+    programming = SkillCategory.objects.create(name='Programming')
+
+    Skill.objects.create(name='Python', category=programming, is_published=True)
+    Skill.objects.create(name='JavaScript', category=programming, is_published=False)
+    Skill.objects.create(name='Django', category=programming, is_published=False)
+
+    data = programming.to_dict()
+
+    names = [item['name'] for item in data['skills']]
+
+    assert names == ['Python']
+
+
+@pytest.mark.django_db
+def test_skill_category_to_dict_with_skills_published_skills():
+    programming = SkillCategory.objects.create(name='Programming')
+
+    Skill.objects.create(name='Python', category=programming, is_published=True)
+    Skill.objects.create(name='JavaScript', category=programming, is_published=False)
+
+    category = SkillCategory.objects.prefetch_related(
+        Prefetch(
+            'skills',
+            queryset=Skill.published.all(),
+            to_attr='published_skills',
+        )
+    ).get(pk=programming.id)
+
+    data = category.to_dict()
+
+    names = [item['name'] for item in data['skills']]
+
+    assert names == ['Python']
