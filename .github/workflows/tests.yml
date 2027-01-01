@@ -27,3 +27,5 @@ jobs:
 
       - name: Run tests
         run: pytest
+        env:
+          SECRET_KEY: 'django-insecure-test-key-for-testing-only'

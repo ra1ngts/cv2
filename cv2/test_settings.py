@@ -1,7 +1,5 @@
 from .settings import *
 
-SECRET_KEY = 'django-insecure-test-key-for-testing-only'
-
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
