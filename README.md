@@ -25,6 +25,11 @@ __Tools :__
 - Git
 - GitHub
 
+__Testing & CI/CD :__
+- Pytest
+- GitHub Actions
+- PythonAnywhere
+
 __AI Tools :__
 - ChatGPT
 - Google Gemini
@@ -35,6 +40,8 @@ __AI Tools :__
 - Project portfolio with detailed project descriptions.
 - Responsive design for desktop and mobile devices.
 - Contact form.
+- **Automated Testing:** Test suite built with `pytest` covering core backend logic, endpoints, and views.
+- **CI/CD Pipeline:** Automated test runs on push/PR and continuous deployment to PythonAnywhere via GitHub Actions.
 
 __Live Website :__
 :globe_with_meridians: __[Portfolio](https://davidkh.pythonanywhere.com/en/)__
