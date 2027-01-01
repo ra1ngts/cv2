@@ -8,8 +8,6 @@ logs/*.lock
 /static/*
 /media/*
 db.sqlite3
-**/migrations/*
-!**/migrations/__init__.py
 cv2/local.py
 
 # Backup files #
